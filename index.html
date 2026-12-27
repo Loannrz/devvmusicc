@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DEVV MUSICC</title>
+    <meta name="description" content="DEVV MUSICC, DJ. Dates, villes, artistes et booking." />
+    <meta name="theme-color" content="#1b35ff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="image" href="/media/accueil/accueil-vertical.jpg" media="(max-aspect-ratio: 4/5)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/media/accueil/accueil-horizontal.jpg" media="not all and (max-aspect-ratio: 4/5)" fetchpriority="high" />
+    <script>
+      // Avant le premier affichage : écran d'entrée, une fois par visite, et animations si permises.
+      (function (h) {
+        var vu = false;
+        try { vu = sessionStorage.getItem("entre") === "1"; } catch (e) {}
+        if (!vu && !location.hash) h.classList.add("a-entrer");
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          h.classList.add("anime");
+          if (CSS.supports("(animation-timeline: view()) and (animation-range: entry)")) h.classList.add("defile");
+        }
+      })(document.documentElement);
+    </script>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="entree" id="entree">
+      <p class="entree-nom" aria-hidden="true"><span>DEVV</span><span>MUSICC</span></p>
+      <button type="button" class="entrer" id="entrer" data-t="entrer">Entrer</button>
+      <button type="button" class="entrer-muet" id="entrer-muet" data-t="entrerSansSon">Entrer sans le son</button>
+    </div>
+
+    <div id="site">
+      <a class="saut" href="#page" data-t="allerAuContenu">Aller au contenu</a>
+      <header class="tete">
+        <a class="bulle logo" href="#haut">DEVV MUSICC</a>
+        <nav class="bulle menu" data-t-label="menu" aria-label="Menu principal">
+          <a href="#annees" data-t="menuAnnees">Années</a>
+          <a href="#booking" data-t="booking">Booking</a>
+        </nav>
+        <div class="bulle langues" role="group" data-t-label="langue" aria-label="Langue">
+          <button type="button" data-langue="fr" aria-pressed="true" lang="fr" aria-label="Français">FR</button>
+          <button type="button" data-langue="en" aria-pressed="false" lang="en" aria-label="English">EN</button>
+        </div>
+      </header>
+      <main id="page" tabindex="-1"></main>
+      <div class="pied">
+        <button type="button" class="bulle rond son" id="son"><span class="barres" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+        <button type="button" class="bulle rond pause" id="pause"><span class="icone" aria-hidden="true"></span></button>
+        <a class="reserver" href="#booking" data-t="booking">Booking</a>
+      </div>
+    </div>
+
+    <p class="invisible" role="status" id="annonce"></p>
+    <noscript><p class="sans-js">DEVV MUSICC. Active JavaScript pour voir le site. / Please enable JavaScript to view this site.</p></noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

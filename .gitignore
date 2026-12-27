@@ -1,0 +1,7 @@
+node_modules
+dist.nosync
+.DS_Store
+.vercel
+.env*
+dist
+*.local
