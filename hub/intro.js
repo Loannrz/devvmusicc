@@ -134,7 +134,10 @@ export function jouer({ montrer, cacher, fini }) {
   /* ---------- Parler ---------- */
 
   let vite = false;
+  const visible = () => document.hidden && new Promise((ok) => document.addEventListener("visibilitychange", ok, { once: true }));
   async function dire(phrase, derniere) {
+    while (document.hidden) await visible(); // onglet ouvert derrière : on attend DEVV
+    if (ferme) return JAMAIS;
     const texte = choisir(phrase);
     bulle.dataset.taille = texte.length < 7 ? "enorme" : texte.length < 22 ? "grand" : "";
     const liste = texte.replace(/ ([!?:;])/g, "\u00a0$1").split(" ");
@@ -188,9 +191,16 @@ export function jouer({ montrer, cacher, fini }) {
     async fuite(s) {
       proposer(s.bouton);
       bouton.classList.add("libre");
-      const base = bouton.getBoundingClientRect(), bas = $(".bulle").getBoundingClientRect();
-      const debout = innerWidth < innerHeight, plafond = debout ? bas.bottom + 40 : 70;
-      let essais = 0, x = base.x, y = base.y;
+      let essais = 0, x, y, bas, plafond;
+      // Téléphone tourné : le bouton revient à sa place, sinon il finirait hors de l'écran.
+      const ranger = () => {
+        ["--bx", "--by", "--br"].forEach((c) => bouton.style.removeProperty(c));
+        ({ x, y } = rangee.getBoundingClientRect());
+        bas = $(".bulle").getBoundingClientRect();
+        plafond = innerWidth < innerHeight ? bas.bottom + 40 : 70;
+      };
+      ranger();
+      addEventListener("resize", ranger);
       const filer = () => {
         bouton.textContent = choisir(s.apres[Math.min(essais, s.apres.length - 1)]);
         essais++;
@@ -211,12 +221,16 @@ export function jouer({ montrer, cacher, fini }) {
       // La souris le fait fuir en s'approchant, le doigt en appuyant.
       const souris = (e) => { if (e.pointerType === "mouse" && essais < s.apres.length && performance.now() - ouvertA > 120) filer(); };
       bouton.addEventListener("pointerenter", souris);
-      while (essais < s.apres.length) { await clic(); if (essais < s.apres.length) filer(); else break; }
-      if (essais >= s.apres.length) await clic();
+      for (;;) {
+        await clic();
+        if (essais >= s.apres.length) break;
+        filer();
+      }
       bouton.removeEventListener("pointerenter", souris);
+      removeEventListener("resize", ranger);
       retirer();
       bouton.classList.remove("libre");
-      ["--bx", "--by", "--br"].forEach((c) => bouton.style.removeProperty(c));
+      ranger();
     },
     async question(s) {
       const autre = Object.assign(document.createElement("button"), { type: "button", className: "bouton second" });
@@ -353,7 +367,7 @@ export function jouer({ montrer, cacher, fini }) {
 
   document.body.append(boite);
   boite.dataset.fond = scenes[0].fond;
-  boite.showModal();
+  try { boite.showModal(); } catch (e) { boite.remove(); throw e; } // très vieux navigateur : page de garde directe
   tour = requestAnimationFrame(film);
   derouler().catch((e) => { console.error(e); finir(); });
 }
