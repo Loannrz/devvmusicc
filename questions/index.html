@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DEVV, les questions pour ton site</title>
+    <meta name="description" content="Choisis ce que tu veux sur ton site et réponds aux questions." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#120806" />
+    <link rel="icon" href="/devvmusicc/favicon.svg" type="image/svg+xml" />
+    <script type="module" crossorigin src="/devvmusicc/assets/questions-BoRlV29-.js"></script>
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/rolldown-runtime-P3Pd_6ND.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/modulepreload-polyfill-BnyTyFZV.js">
+    <link rel="stylesheet" crossorigin href="/devvmusicc/assets/questions-SFgndd-P.css">
+    <meta name="photos" content="clubs/casita clubs/club-03 clubs/club-04 clubs/club-05 clubs/dune clips/2019 clips/2021 clips/2026">
+    <meta name="robots" content="noindex, nofollow">
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" class="cache"><defs>
+      <path id="trait" pathLength="1" d="M3 15C70 7 150 16 236 10C330 4 420 15 597 8" />
+    </defs></svg>
+
+    <header class="couverture">
+      <picture><source media="(max-aspect-ratio: 1/1)" srcset="/devvmusicc/questions/devv-haut.jpg" /><img src="/devvmusicc/questions/devv.jpg" alt="DEVV écrit avec de la lumière, au-dessus de la foule" /></picture>
+      <div class="mots">
+        <h1><span>Ton site</span> <span>Tes choix</span></h1>
+        <div>
+          <p>Tu as choisi Lumière. Dis-nous maintenant ce que tu veux dedans, et on s’occupe du reste.</p>
+          <p class="douce ecran">Rien ne part sans toi : tes réponses restent sur ton téléphone jusqu’à ce que tu les envoies.</p>
+          <p class="douce papier">Choisis tes parties, puis réponds par message ou en vocal avec le numéro des questions. Saute celles des parties que tu ne veux pas.</p>
+          <p class="douce papier">« Ton avis », « Toi », « Photos et vidéos » et « Mise en ligne » sont à remplir dans tous les cas.</p>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="choix" aria-labelledby="t-choix">
+        <div class="titre"><h2 id="t-choix">Tu veux quoi dessus ?</h2><p class="ecran">Touche une ligne pour l’allumer ou l’éteindre. Les questions suivent tes choix.</p></div>
+        <h3>Déjà sur Lumière</h3><ul id="deja"></ul>
+        <h3>À ajouter, si tu veux</h3><ul id="ajouts"></ul>
+      </section>
+
+      <section class="reponses" aria-labelledby="t-reponses">
+        <div class="titre"><h2 id="t-reponses">Les questions</h2>
+          <p>Commence par celles marquées <b class="urgent">Pour le lancement</b> : elles suffisent pour ouvrir le site. Une partie sans réponse reste cachée en attendant.</p>
+          <label class="filtre ecran"><input type="checkbox" id="urgent" /><span>Voir seulement celles du lancement</span></label></div>
+        <div id="questions"></div>
+        <noscript>Cette page a besoin de JavaScript. Demande-nous la version PDF.</noscript>
+      </section>
+
+      <section class="envoi" id="envoi" aria-labelledby="t-envoi">
+        <h2 id="t-envoi">On allume ?</h2>
+        <p class="ecran" id="bilan"></p>
+        <p class="papier">Envoie-nous ce que tu as, même s’il manque des réponses. On complétera ensemble.</p>
+        <div class="ecran actions"><button type="button" id="envoyer">Envoyer mes réponses</button><button type="button" id="copier">Copier le texte</button></div>
+        <p class="ecran" id="retour" role="status"></p>
+        <textarea class="ecran" id="secours" readonly hidden aria-label="Tes réponses, à copier"></textarea>
+        <p class="douce">Pour les photos et les vidéos, fais un dossier Google Drive, mets le partage sur « Tous les utilisateurs disposant du lien » et envoie-nous ce lien. Ou passe par WhatsApp, en « Document » : la qualité reste intacte.</p>
+      </section>
+    </main>
+
+    <div class="barre ecran"><p><b id="compte"></b> <span>pour le lancement</span></p><i aria-hidden="true"></i><a href="#envoi">Envoyer</a></div>
+  </body>
+</html>
