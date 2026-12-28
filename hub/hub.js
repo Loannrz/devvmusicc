@@ -262,6 +262,7 @@ piste.addEventListener("scroll", () => {
 reperes.forEach((b, i) => b.addEventListener("click", () => aller(i)));
 
 document.addEventListener("keydown", (e) => {
+  if (document.querySelector("dialog[open]")) return; // l'intro est devant
   const pas = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
   if (!pas || e.metaKey || e.ctrlKey || e.altKey) return;
   e.preventDefault();
@@ -325,12 +326,19 @@ if (rendu) chargerImages();
 film();
 addEventListener("resize", () => { mesurer(); peindre(); });
 
-let arreter = null;
+let arreter = null, masquee = racine.classList.contains("intro");
 const lancer = () => {
   arreter?.();
   arreter = null;
+  if (masquee) return; // rien à dessiner derrière l'intro
   peindre();
   if (!mouvementReduit.matches) arreter = boucle(scene, peindre);
 };
 mouvementReduit.addEventListener("change", lancer);
-lancer();
+
+const montrer = () => { masquee = false; racine.classList.remove("intro"); lancer(); };
+if (masquee) {
+  import("./intro.js")
+    .then((m) => m.jouer({ montrer, cacher: () => { masquee = true; lancer(); }, fini: () => masquee && montrer() }))
+    .catch(montrer);
+} else lancer();

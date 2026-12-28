@@ -8,6 +8,15 @@
     <meta name="theme-color" content="#c3c8ce" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/hub/hub.css" />
+    <!-- Première visite : l'intro passe avant la page de garde (hub/intro-textes.js). ?intro la rejoue, ?intro=0 l'évite. -->
+    <script>
+      (() => {
+        const voulue = new URLSearchParams(location.search).get("intro");
+        let vue = document.referrer.startsWith(location.origin + location.pathname); // retour depuis un des six sites
+        try { vue ||= !!localStorage.getItem("devv-intro-vue"); } catch { /* navigation privée */ }
+        if (voulue === null ? !vue : voulue !== "0") document.documentElement.classList.add("intro");
+      })();
+    </script>
   </head>
   <body>
     <header class="tete">

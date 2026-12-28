@@ -1,0 +1,121 @@
+/* L'intro qui taquine DEVV : du papier découpé, animé image par image. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+.intro-devv {
+  --fond: #ffc93c; --ombre: #f7a823; --papier: #fffdf7; --nuit: #17204f; --rouge: #e8321f;
+  width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: none; color: var(--nuit); overflow: hidden; overscroll-behavior: contain;
+  font: 800 clamp(30px, 4.3vw, 68px)/1.04 "Bricolage Grotesque", "Arial Black", sans-serif;
+  letter-spacing: -.012em; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.intro-devv::backdrop { background: none; }
+.intro-devv:focus-visible { outline: 0; }
+.intro-devv[data-fond="rose"] { --fond: #ff9fc0; --ombre: #f57ba6; }
+.intro-devv[data-fond="menthe"] { --fond: #86dfbd; --ombre: #5bc9a0; }
+.intro-devv[data-fond="bleu"] { --fond: #6fa3ff; --ombre: #4c86f2; }
+.intro-devv[data-fond="rouge"] { --fond: #ff5a43; --ombre: #e23e29; }
+
+/* Le décor est une feuille déchirée en deux : elle s'écarte pour montrer la page de garde. */
+.pan { position: absolute; top: 0; bottom: 0; width: 54%; background: var(--papier); transition-property: transform; transition-duration: .75s; transition-timing-function: steps(9); }
+.pan i { position: absolute; inset: 0; background: var(--fond); overflow: hidden; }
+.pan.gauche { left: 0; z-index: 1; }
+.pan.droite { right: 0; }
+.uni { position: absolute; inset: 0; z-index: 1; background: var(--fond); overflow: hidden; }
+.ouvert .uni { visibility: hidden; }
+.uni::before { content: ""; position: absolute; left: calc(var(--cx) * .54); }
+.pan i::before, .uni::before { content: ""; position: absolute; width: min(125vw, 118svh); aspect-ratio: 1; background: var(--ombre); top: 56%; translate: -50% -50%; clip-path: var(--tache); }
+.pan.gauche i::before { left: var(--cx); }
+.pan.droite i::before { left: calc(var(--cx) - 85.185%); }
+.ouvert .pan.gauche { transform: translateX(calc(var(--part) * -1)); }
+.ouvert .pan.droite { transform: translateX(var(--part)); }
+
+/* La scène */
+.jeu { position: absolute; inset: 0; z-index: 2; transition-property: transform; transition-duration: .4s; transition-timing-function: steps(5); }
+.ouvert .jeu { transform: translateY(110%); }
+.intro-devv { --cx: 58%; }
+.acteur { position: absolute; bottom: -1.5svh; left: 31.3%; height: var(--ha, 90svh); aspect-ratio: var(--r); max-width: none; translate: -50% 0; transform-origin: 50% 100%; }
+.acteur.entre { animation-name: entrer; animation-duration: .5s; animation-timing-function: steps(6); }
+@keyframes entrer { 0% { transform: translateY(70%) rotate(-7deg); } 55% { transform: translateY(-5%) rotate(3deg); } 80% { transform: translateY(1.5%) rotate(-1deg); } 100% { transform: none; } }
+.piece { position: absolute; inset: 0; }
+.piece > img { position: absolute; display: block; height: auto; pointer-events: none; }
+.acteur.pantin { left: 27%; }
+/* L'attache parisienne qui tient les bras */
+.piece > u { position: absolute; width: 2.6%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #fff6cf, #d9a531 45%, #8b5f12); }
+.acteur.geant { --ha: 84svh; bottom: 5svh; }
+.acteur.foule { height: auto; aspect-ratio: auto; width: 100%; left: 0; translate: none; inset: 0; }
+.acteur.foule .piece { inset: auto; aspect-ratio: .7025; height: var(--h); left: var(--g); bottom: var(--b); translate: -50% 0; transform-origin: 50% 100%; }
+.acteur.foule .piece > img { width: 100%; }
+
+.bulle { position: absolute; left: 52%; top: 13svh; width: min(43%, 15em); min-height: 30svh; display: grid; align-items: center; padding: .85em .95em .95em; }
+.bulle:has(p:empty) { visibility: hidden; }
+.bulle::before { content: ""; position: absolute; inset: 0; background: var(--papier); clip-path: polygon(3% 5%, 48% 1%, 98% 4%, 99.5% 52%, 97% 96%, 55% 98.5%, 2.5% 95%, 1% 48%); }
+.bulle::after { content: ""; position: absolute; right: 97%; top: 44%; width: 1.5em; height: 1.1em; background: var(--papier); clip-path: polygon(100% 0, 0 68%, 100% 100%); }
+.bulle p { position: relative; text-wrap: balance; }
+.bulle p[data-taille="grand"] { font-size: 1.3em; }
+.bulle p[data-taille="enorme"] { font-size: 2.5em; line-height: .9; }
+.bulle span { display: inline-block; }
+.bulle span.dit { animation-name: mot; animation-duration: .2s; animation-timing-function: steps(3); }
+.bulle span:not(.dit) { visibility: hidden; }
+@keyframes mot { from { transform: translateY(.3em) rotate(-5deg) scale(.7); } to { transform: none; } }
+
+.boutons { position: absolute; left: 52%; width: min(43%, 15em * 1); font-size: inherit; top: 66svh; display: flex; justify-content: center; gap: .5em; }
+.bouton {
+  position: relative; border: 0; background: none; padding: .5em 1em .56em; min-height: 56px; min-width: 2.6em; cursor: pointer;
+  font: inherit; font-size: clamp(26px, 3vw, 46px); color: #fffdf7; letter-spacing: -.02em; white-space: nowrap; z-index: 3;
+  isolation: isolate; transition-property: transform, opacity; transition-duration: .16s; transition-timing-function: steps(3);
+}
+.bouton::before, .bouton::after { content: ""; position: absolute; z-index: -1; }
+.bouton::before { inset: -7px; background: var(--papier); clip-path: polygon(2% 6%, 52% 0, 98.5% 5%, 100% 60%, 98% 97%, 46% 100%, 1% 94%, 0 45%); }
+.bouton::after { inset: 0; background: linear-gradient(90deg, var(--nuit) var(--p, 0%), var(--teinte, var(--rouge)) 0); clip-path: polygon(1.5% 7%, 50% 1%, 98.5% 6%, 100% 55%, 98.5% 95%, 48% 99%, 1% 94%, 0 46%); }
+[data-fond="rouge"] .bouton { --teinte: var(--nuit); }
+.bouton.second { --teinte: var(--nuit); }
+.bouton:hover { transform: rotate(-2deg) scale(1.04); }
+.bouton:active { transform: scale(.93); }
+.bouton:focus-visible { outline: 0; }
+.clavier .bouton:focus-visible { outline: 4px solid var(--nuit); outline-offset: 12px; }
+.bouton[aria-disabled="true"] { opacity: 0; transform: scale(.4); pointer-events: none; }
+.bouton.plein[aria-disabled="true"] { opacity: 1; transform: none; font-variant-numeric: tabular-nums; }
+.bouton.libre { transform: translate(var(--bx, 0), var(--by, 0)) rotate(var(--br, 0deg)); }
+.bouton.minuscule { transform: scale(.22); }
+.bouton.minuscule:hover, .bouton.minuscule:focus-visible { transform: scale(.3); }
+
+.passer { position: absolute; z-index: 4; right: calc(10px + env(safe-area-inset-right)); top: calc(8px + env(safe-area-inset-top)); min-width: 48px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: inherit; font: 700 16px/1 "Bricolage Grotesque", sans-serif; letter-spacing: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.passer:focus-visible { outline: 3px solid currentColor; }
+.lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; font-size: 16px; }
+
+/* DEVV s'assoit sur le bouton : la bulle passe de l'autre côté. */
+.intro-devv[data-pantin="assis"] { --cx: 129%; }
+[data-pantin="assis"] .bulle { left: 5%; }
+[data-pantin="assis"] .bulle::after { right: auto; left: 97%; scale: -1 1; }
+[data-pantin="assis"] .boutons { top: 78svh; }
+.acteur.assis { --ha: 66svh; left: calc(52% + min(43%, 15em * 1) / 2); bottom: 15svh; }
+.intro-devv[data-pantin="foule"] .bulle { left: 50%; translate: -50% 0; top: 6svh; min-height: 0; width: min(80%, 15em); }
+.intro-devv[data-pantin="foule"] .bulle::after { display: none; }
+.intro-devv[data-pantin="foule"] .boutons { left: 0; width: 100%; top: 78svh; }
+
+/* Téléphone et tablette debout : la bulle en haut, DEVV au milieu, le bouton dessus. */
+@media (max-aspect-ratio: 1/1) {
+  .intro-devv, .intro-devv[data-pantin] { --cx: 92.6%; font-size: clamp(28px, 8.6vw, 64px); }
+  .bulle, [data-pantin="assis"] .bulle, .intro-devv[data-pantin="foule"] .bulle { left: 5%; translate: none; width: 90%; top: calc(54px + env(safe-area-inset-top)); min-height: 21svh; }
+  .bulle::after, [data-pantin="assis"] .bulle::after { right: auto; left: 44%; top: 96%; width: 1.1em; height: 1em; scale: none; clip-path: polygon(0 0, 100% 0, 62% 100%); }
+  .acteur { left: 50%; --ha: min(68svh, 112vw / var(--r)); }
+  .acteur.pantin { left: 50%; }
+  .acteur.malin, .acteur.fier { --ha: min(68svh, 128vw / var(--r)); bottom: -8svh; }
+  .acteur.pointe { --ha: min(62svh, 108vw / var(--r)); }
+  .acteur.geant { --ha: min(54svh, 95vw / var(--r)); bottom: 13svh; }
+  .acteur.assis { left: 50%; --ha: min(52svh, 84vw / var(--r)); bottom: calc(11svh + 30px); }
+  .boutons, [data-pantin="assis"] .boutons, .intro-devv[data-pantin="foule"] .boutons { left: 0; width: 100%; top: auto; bottom: calc(5svh + env(safe-area-inset-bottom)); }
+  .bouton { font-size: clamp(26px, 7.4vw, 46px); }
+}
+/* Téléphone couché */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  .intro-devv { font-size: clamp(22px, 7.2svh, 30px); }
+  .bulle { top: 12svh; min-height: 34svh; }
+  .bouton { font-size: 22px; min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) { .intro-devv *, .intro-devv *::before { transition: none !important; animation: none !important; } }
