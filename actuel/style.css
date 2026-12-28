@@ -103,7 +103,7 @@ html:not(.anime).ouvre .attente { opacity: 0; mask: none; animation: none; trans
 .bulle { border-radius: var(--rayon-petit); background: var(--blanc); color: var(--nuit); box-shadow: 0 0 0 1px rgb(11 16 64 / 0.1); font-weight: 700; font-size: 15px; }
 /* Blanc sur un fond sombre, bleu nuit sur un fond clair (classe .fonce posée par main.js). */
 .logo, .traits { color: var(--blanc); transition: color 0.3s, opacity 0.3s; }
-.logo.fonce, .traits.fonce { color: var(--nuit); }
+.logo.fonce { color: var(--nuit); }
 .logo { display: grid; place-items: center; height: 48px; padding: 0 10px; }
 .logo.cache:not(:focus-visible) { opacity: 0; pointer-events: none; }
 .logo .marque { width: 84px; }
@@ -494,14 +494,14 @@ a.bouton:active { scale: 0.95; }
 
   /* Barre du haut : le logo et trois traits. Le reste est dans le panneau. */
   .logo, .traits { position: relative; z-index: 1; }
-  .traits { display: grid; align-content: center; justify-items: center; gap: 6px; width: 48px; height: 48px; }
+  .traits { display: grid; align-content: center; justify-items: center; gap: 6px; width: 48px; height: 48px; background: var(--blanc); color: var(--nuit); border-radius: var(--rayon-petit); }
   .traits span { width: 28px; height: 3px; border-radius: 1px; background: currentColor; }
   .anime .traits span { transition: transform 0.4s var(--sortie), opacity 0.2s; }
   .menu-ouvert .traits :nth-child(1) { transform: translateY(9px) rotate(45deg); }
   .menu-ouvert .traits :nth-child(2) { opacity: 0; }
   .menu-ouvert .traits :nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
   .menu-ouvert { overflow: hidden; }
-  .menu-ouvert .logo, .menu-ouvert .traits { color: var(--blanc); }
+  .menu-ouvert .logo, .menu-ouvert .traits { background: none; color: var(--blanc); }
   .menu-ouvert .logo.cache { opacity: 1; pointer-events: auto; }
 
   .panneau {

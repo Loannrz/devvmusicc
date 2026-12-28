@@ -359,6 +359,12 @@ dialog[open] { animation: glisse 0.7s var(--masse); }
   .nom span { display: none; }
   .reserver { padding: 0 12px; }
 }
+/* Téléphone couché : les artistes tiennent sur une ligne, le nom en grand reste seul au milieu. */
+@media (min-width: 701px) and (max-height: 520px) {
+  #artistes .etapes { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; }
+  #artistes .etapes > li { min-height: 0; padding-top: 8px; font-size: 13px; line-height: 1.25; }
+  #artistes .etapes h3 { font-size: 17px; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* ---------- Le chargement : un lingot de verre se remplit, puis la page passe à travers ---------- */

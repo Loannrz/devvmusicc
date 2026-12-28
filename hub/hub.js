@@ -14,7 +14,8 @@ const COTE = 0.98; // angle des affiches vues de profil, en radians
 $(".cartes").innerHTML = sites.map((s, i) => `
   <li><a class="carte" href="${s.adresse}"><span class="legende">
     <span class="numero">${i + 1}<span class="sur" aria-hidden="true"> / ${N}</span></span>
-    <span class="nom"></span> <span class="phrase"></span>
+    <span class="nom"></span> <span class="note"></span>
+    <span class="texte"><span class="phrase"></span> <span class="avis"><b></b><span></span></span></span>
   </span></a></li>`).join("");
 $(".feuilles").innerHTML = sites.map(() => `<div class="feuille"></div>`).join("");
 $(".reperes").innerHTML = sites.map(() => `<button type="button"></button>`).join("");
@@ -34,6 +35,9 @@ function ecrire() {
   sites.forEach((s, i) => {
     liens[i].querySelector(".nom").textContent = s.nom[l];
     liens[i].querySelector(".phrase").textContent = s.phrase[l];
+    liens[i].querySelector(".note").textContent = `${s.note.toLocaleString(l)}/10`;
+    liens[i].querySelector(".avis b").textContent = mots.avis;
+    liens[i].querySelector(".avis span").textContent = s.avis[l];
     reperes[i].setAttribute("aria-label", s.nom[l]);
   });
 }
@@ -43,7 +47,7 @@ ecrire();
 
 /* ---------- Mesures ---------- */
 
-let W, H, D, w, h, haut, sol, marge, etroit, large, avant, defile, rendu = null;
+let W, H, D, w, h, lw, haut, sol, marge, etroit, large, avant, defile, rendu = null;
 let actif = 0, ouvre = -1, avancee = 0;
 try { actif = borner(sites.findIndex((s) => s.site === sessionStorage.getItem("affiche")), 0, N - 1); } catch { /* navigation privée */ }
 const souris = { x: 0, y: 0, ox: 0, oy: 0 };
@@ -55,11 +59,14 @@ function mesurer() {
   defile = W < H * 1.15 || W < 640;
   racine.classList.toggle("defile", defile);
   if (defile) {
-    w = Math.min(W * 0.8, H * (H < 620 ? 0.49 : 0.54) * 0.8);
+    // Sous l'affiche, il faut la place de la note et de l'avis.
+    w = Math.min(W * 0.8, H * (H < 620 ? 0.38 : H < 780 ? 0.43 : 0.48) * 0.8);
+    lw = Math.max(w, Math.min(W * 0.84, 520));
     avant = 1;
     haut = -H / 2 + Math.max(82, H * 0.125);
   } else {
-    w = Math.min(H * (H < 520 ? 0.4 : 0.5) * 0.8, W * 0.27);
+    w = Math.min(H * (H < 520 ? 0.36 : 0.44) * 0.8, W * 0.27);
+    lw = w;
     avant = 1.17;
     haut = -H / 2 + Math.max(72, H * 0.125);
   }
@@ -69,7 +76,7 @@ function mesurer() {
   marge = Math.max(24, W * 0.032);
   large = w * avant + W * 0.035;
   etroit = (W - 2 * marge - large) / (N - 1);
-  racine.style.setProperty("--retrait", `${(W - w) / 2}px`);
+  racine.style.setProperty("--retrait", `${(W - lw) / 2}px`);
   scene.style.setProperty("--legende", `${sol + H / 2 + H * (defile ? 0.028 : 0.035)}px`);
   feuilles.forEach((f) => Object.assign(f.style, { width: `${w}px`, height: `${h}px`, marginLeft: `${-w / 2}px` }));
   $(".feuilles").style.perspective = `${D}px`;
@@ -188,11 +195,11 @@ function peindre(temps = 0, dt = 0.016) {
     if (!rendu || feuilles[i].classList.contains("vise")) feuilles[i].style.transform = `translate3d(${o.x}px,${o.y}px,${o.z}px) rotateY(${(o.t + o.b) / 2}rad) scale(${o.e})`;
     if (defile) {
       const d = i - piste.scrollLeft / W, g = i === actif ? 0 : i < actif ? 0 : W - (W - w) / 2;
-      Object.assign(legendes[i].style, { left: `${(W - w) / 2 - g}px`, width: `${w}px`, right: "auto", opacity: borner(1 - Math.abs(d) * 2.4), transform: `translateX(${d * w * 0.5}px)` });
+      Object.assign(legendes[i].style, { left: `${(W - lw) / 2 - g}px`, width: `${lw}px`, right: "auto", opacity: borner(1 - Math.abs(d) * 2.4), transform: `translateX(${d * w * 0.5}px)` });
     } else {
       // La légende glisse avec son affiche au lieu de sauter.
       const x = etats[i].x - but(i).x;
-      Object.assign(legendes[i].style, { left: `${i === actif ? (large - w * avant) / 2 : 0}px`, width: "", right: "", opacity: "", transform: `translateX(${x.toFixed(1)}px)` });
+      Object.assign(legendes[i].style, { left: `${i === actif ? (large - w * avant) / 2 : 0}px`, width: "", right: i === actif ? `${(large - w * avant) / 2}px` : "", opacity: "", transform: `translateX(${x.toFixed(1)}px)` });
     }
   });
 }

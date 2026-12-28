@@ -319,11 +319,21 @@ const surFondClair = (el) => {
     .find((e) => page.contains(e))?.closest("[data-fond], .film, .photo");
   return derriere?.dataset.fond === "clair";
 };
+// Un titre ou une date passe sous le logo : il s'efface le temps de laisser lire.
+const surTexte = (el) => {
+  const { left, right, top, bottom } = el.getBoundingClientRect(), zone = document.createRange();
+  const vus = new Set([0.1, 0.5, 0.9].flatMap((x) => [0.25, 0.75].flatMap((y) => document.elementsFromPoint(left + (right - left) * x, top + (bottom - top) * y))));
+  return [...vus].some((e) => page.contains(e) && [...e.childNodes].some((n) => {
+    if (n.nodeType !== 3 || !n.data.trim()) return false;
+    zone.selectNodeContents(n);
+    return [...zone.getClientRects()].some((r) => r.left < right && r.right > left && r.top < bottom - 8 && r.bottom > top + 8);
+  }));
+};
 function majTete() {
   if (page.inert) return; // menu ouvert : couleurs fixées par le CSS
-  for (const el of [logo, boutonMenu]) el.classList.toggle("fonce", surFondClair(el));
+  logo.classList.toggle("fonce", surFondClair(logo));
   // Le petit logo prend le relais quand le grand est sorti de l'écran.
-  logo.classList.toggle("cache", $(".nom-1").getBoundingClientRect().bottom > 0);
+  logo.classList.toggle("cache", $(".nom-1").getBoundingClientRect().bottom > 0 || surTexte(logo));
   // Le lien de la section au milieu de l'écran.
   const ici = $$("section", page).findLast((s) => s.getBoundingClientRect().top <= innerHeight / 2)?.id;
   $$(".menu a").forEach((a) => (a.hash === `#${ici}` ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));

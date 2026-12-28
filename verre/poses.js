@@ -89,7 +89,7 @@ export function ecrirePoses({ etat, vers, leger, m, nClubs, libre }) {
   vers("clubs", 0.86, 0.91, { photo: { a: 0 } }); saut("clubs", 0.915, { cache: 0 }); vers("clubs", 0.87, 0.97, { nuit: 0 }, "droit"); vers("clubs", 0.87, 0.99, { l: { 1: { y: E[1] } } });
 
   /* ---------- Artistes : les noms traversent le E et ressortent nets ---------- */
-  const cN = Math.min(leger ? 1.5 : 1.26, (leger ? 1.95 : 4.1) / Math.max(...m.noms.places.map((p) => p.l))), WN = m.noms.L * cN, hN = m.noms.H * cN, zN = leger ? -1.4 : -1.5, yN = leger ? 0.52 : 0.66;
+  const cN = Math.min(leger ? 1.5 : 1.26, (leger ? 1.95 : 4.1) / Math.max(...m.noms.places.map((p) => p.l))), WN = m.noms.L * cN, hN = m.noms.H * cN, zN = leger ? -1.4 : -1.5, yN = leger ? 0.52 : innerHeight < 520 ? 0.42 : 0.66; // téléphone couché : le nom passe sous le titre
   const caseN = (i, x) => x - (m.noms.places[i].x / m.noms.L - 0.5) * WN, nN = m.noms.places.length;
   const repos = (i) => (leger ? E[0] - 0.16 : E[0] - 0.95 - (m.noms.places[i].l * cN) / 2);
   vers("clubs", 0.88, 1, leger ? { cam: { x: E[0] + 0.8, y: E[1] - 0.1, z: 6.6 }, vise: { x: E[0], y: E[1] - 0.05 }, decalY: 0.3, lacet: 0.3 } : { cam: { x: E[0] + 0.5, y: 0.7, z: 5.5 }, vise: { x: E[0] + 0.1, y: 0.66 }, decalX: 0.62, decalY: 0.12, lacet: 0.5 });
