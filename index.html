@@ -7,10 +7,20 @@
     <meta name="description" content="Six sites pour DEVV, un seul à garder." />
     <meta name="theme-color" content="#c3c8ce" />
     <link rel="icon" href="/devvmusicc/favicon.svg" type="image/svg+xml" />
-    <script type="module" crossorigin src="/devvmusicc/assets/index-DKdBJgvI.js"></script>
+    <!-- Première visite : l'intro passe avant la page de garde (hub/intro-textes.js). ?intro la rejoue, ?intro=0 l'évite. -->
+    <script>
+      (() => {
+        const voulue = new URLSearchParams(location.search).get("intro");
+        let vue = document.referrer.startsWith(location.origin + location.pathname); // retour depuis un des six sites
+        try { vue ||= !!localStorage.getItem("devv-intro-vue"); } catch { /* navigation privée */ }
+        if (voulue === null ? !vue : voulue !== "0") document.documentElement.classList.add("intro");
+      })();
+    </script>
+    <script type="module" crossorigin src="/devvmusicc/assets/index-CJ1IoE4h.js"></script>
     <link rel="modulepreload" crossorigin href="/devvmusicc/assets/modulepreload-polyfill-BnyTyFZV.js">
     <link rel="modulepreload" crossorigin href="/devvmusicc/assets/commun-DMQgZZs3.js">
-    <link rel="stylesheet" crossorigin href="/devvmusicc/assets/index-DPy7DSyx.css">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/preload-helper-r3LZKjjQ.js">
+    <link rel="stylesheet" crossorigin href="/devvmusicc/assets/index-D1Oo0RnF.css">
     <meta name="photos" content="clubs/casita clubs/club-03 clubs/club-04 clubs/club-05 clubs/dune clips/2019 clips/2021 clips/2026">
     <meta name="robots" content="noindex, nofollow">
   </head>
