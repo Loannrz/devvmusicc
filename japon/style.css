@@ -1,0 +1,224 @@
+@import "../src/attente.css";
+@font-face { font-family: "Shippori Mincho"; font-weight: 400; font-display: swap; src: url("../node_modules/@fontsource/shippori-mincho/files/shippori-mincho-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap; src: url("../node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2") format("woff2"); }
+
+:root {
+  --encre: #0f1420; --blanc: #fdf6f4; --papier: #f1e9dc; --vermillon: #b92f16; --vermillon-vif: #9f240e;
+  --haut: var(--encre); --bas: var(--encre);
+  --titre: "Shippori Mincho", "Hiragino Mincho ProN", serif; --texte: "Hanken Grotesk", system-ui, sans-serif;
+  --marge: clamp(20px, 3.2vw, 56px); --avance: 0;
+}
+[data-lieu="galerie"], [data-lieu="sons"], [data-lieu="equipe"], [data-lieu="booking"] { --haut: var(--blanc); }
+html:not([data-lieu="dates"]) { --bas: var(--blanc); }
+* { box-sizing: border-box; margin: 0; }
+html { background: #75717c; color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { font: 400 1rem/1.5 var(--texte); color: var(--encre); overflow-x: clip; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+ol, ul { list-style: none; padding: 0; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 1px; }
+main:focus, section:focus { outline: none; }
+
+/* La scène arrive comme une brume qui se lève. */
+#toile { position: fixed; inset: 0; width: 100%; height: 100lvh; display: block; opacity: 0; transition: opacity 1.6s ease-out; }
+.pret #toile { opacity: 1; }
+#app { position: relative; z-index: 1; }
+
+.saut { position: fixed; z-index: 9; top: 12px; left: 50%; translate: -50% -200%; padding: 12px 20px; background: var(--encre); color: var(--blanc); }
+.saut:focus { translate: -50% 0; }
+
+/* ---------- En haut ---------- */
+.haut { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 18px var(--marge); color: var(--haut); transition: color .8s; pointer-events: none; }
+.haut > * { pointer-events: auto; }
+/* Quand la feuille des dates passe, les liens du haut et du bas sont posés sur le même papier. */
+.haut::before, .chemin::after { content: ""; position: absolute; z-index: -1; background: var(--papier); opacity: 0; transition: opacity .5s; pointer-events: none; }
+.haut::before { inset: 0; } .chemin::after { inset: -1px calc(-1 * var(--marge)) -22px -100vw; }
+.liste .haut::before, .liste .chemin::after { opacity: 1; }
+.cote { display: flex; align-items: center; gap: 28px; margin-left: auto; }
+.hub, .langues button, .ouvrir, .fermer { min-height: 44px; display: inline-flex; align-items: center; font-weight: 520; }
+.hub { background: linear-gradient(currentColor, currentColor) 0 calc(50% + .75em) / 0 1px no-repeat; transition: background-size .4s; }
+.hub:hover { background-size: 100% 1px; }
+.langues { display: flex; }
+.langues button { min-width: 44px; justify-content: center; opacity: .86; }
+.langues button[aria-pressed="true"] { opacity: 1; font-weight: 700; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.action { min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; background: var(--vermillon); color: #fff; font-weight: 560; transition: background .25s; }
+.action:hover { background: var(--vermillon-vif); }
+.action:active { translate: 0 1px; }
+.ouvrir { display: none; } .ouvrir i { width: 24px; height: 2px; background: currentColor; }
+
+/* ---------- Le chemin, au bord de l'eau ---------- */
+.chemin { position: fixed; z-index: 4; left: 38%; right: var(--marge); bottom: 22px; color: var(--bas); transition: color .8s; }
+.chemin::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: currentColor; opacity: .5; }
+.chemin i { position: absolute; top: 0; left: 0; height: 1px; width: 100%; background: currentColor; transform-origin: 0 0; scale: var(--avance) 1; }
+.chemin i::before { content: none; }
+.chemin ol { display: flex; justify-content: space-between; }
+.chemin a { position: relative; min-width: 44px; min-height: 44px; display: flex; align-items: flex-end; font-size: 1rem; font-weight: 500; }
+.chemin a::before { content: ""; position: absolute; top: -3px; left: 0; width: 7px; height: 7px; rotate: 45deg; background: currentColor; scale: 0; transition: scale .4s; }
+.chemin a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.chemin a[aria-current] { font-weight: 680; }
+.chemin a[aria-current]::before { scale: 1; }
+
+/* ---------- Les lieux ---------- */
+/* Chaque .vue est une étape : la caméra s'y pose quand elle est au milieu. --d dit où l'on en est (0 = en face). */
+/* Le texte reste en place pendant --tenu, puis s'efface juste avant l'arrivée du suivant, posé au même endroit. */
+main { overflow-x: clip; }
+section { position: relative; padding: 0 var(--marge); --pas: 140svh; --tenu: 130svh; pointer-events: none; }
+section + section { margin-top: -71svh; } #clubs + section, #artistes + section, #sons + section { margin-top: -100svh; }
+#ouverture + section, section + #booking { margin-top: -13svh; }
+#ouverture, #booking { --tenu: 0svh; } #ouverture { padding-bottom: 32svh; }
+#artistes, #equipe { --pas: 118svh; --tenu: 108svh; } #dates { padding-bottom: 0; }
+#annees .tete, #clubs, #artistes, #sons, #equipe, #booking, #ouverture { color: var(--blanc); }
+.vue { min-height: calc(100svh + var(--tenu)); }
+.vue + .vue { margin-top: calc(var(--pas) - 100svh - var(--tenu)); }
+.ecran { position: sticky; top: 0; min-height: 100svh; display: flex; align-items: center; }
+.mots, .papier, .image { pointer-events: auto; } .loin .mots { pointer-events: none; }
+.mots { width: min(27rem, 38vw); opacity: calc(6.25 - 12.5 * max(var(--d, 0), -1 * var(--d, 0))); translate: calc(var(--d, 0) * -2.5rem) 0; }
+.droite .ecran { justify-content: flex-end; }
+/* L'année et le nom du club sont écrits sur une feuille de papier, posée devant la scène. */
+.feuille { width: auto; padding: 24px 30px 26px; color: var(--encre); background: var(--papier); background-image: linear-gradient(100deg, rgb(255 255 255 / .4), transparent 55%); box-shadow: 0 24px 50px -24px rgb(30 15 5 / .7); }
+#clubs .ecran { padding: 0 5vw; } #clubs .feuille { max-width: 27vw; } #annees .feuille { width: min(21rem, 25vw); padding: 26px 30px 30px; }
+.tete .mots { width: min(36rem, 44vw); }
+#annees .tete .ecran, #clubs .tete .ecran, #artistes .tete .ecran { align-items: flex-end; padding: 0 0 118px; }
+#dates .tete .mots { width: 31vw; } #equipe .droite .mots { width: 28vw; }
+h1, h2, h3 { font: 400 clamp(2rem, 3.1vw, 3.1rem)/1.12 var(--titre); letter-spacing: -.01em; text-wrap: balance; }
+h2 { font-size: clamp(2.6rem, 5.6vw, 5.6rem); line-height: 1.02; letter-spacing: -.025em; }
+.an { font-size: clamp(3.2rem, 5.6vw, 5.6rem); line-height: .92; letter-spacing: -.035em; }
+.grand { font-size: clamp(2.4rem, 4.4vw, 4.4rem); line-height: 1.03; letter-spacing: -.02em; }
+.mots > p { margin-top: 8px; font-size: 1.125rem; }
+.exemple { display: block; margin-top: 10px; font-size: 1rem; font-weight: 520; }
+.moments { margin-top: 22px; display: grid; gap: 14px; }
+.moments strong { display: block; font: 400 1.4rem/1.25 var(--titre); }
+.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#ouverture .mots { opacity: calc(1.3 - 13 * var(--d, 0)); }
+#ouverture .ecran { align-items: flex-end; padding-bottom: 24px; }
+
+/* Artistes : le nom est écrit sur l'eau par la scène, la page garde le reste. */
+#artistes .ecran { align-items: flex-end; padding-bottom: 104px; }
+#artistes .grand { position: absolute; opacity: 0; pointer-events: none; }
+
+/* Dates : une feuille de papier posée devant la lumière */
+.vue.libre { display: flex; justify-content: flex-end; align-items: flex-start; margin-top: -46svh; padding: 84px 0 96px; }
+.papier { opacity: calc(2.6 - 10 * var(--d, 0)); width: min(46rem, 100%); padding: clamp(22px, 3vw, 46px); background: var(--papier); background-image: linear-gradient(rgb(255 255 255 / .35), transparent 40%); box-shadow: 0 30px 80px -30px rgb(60 25 10 / .55); }
+.avenir li { display: grid; grid-template-columns: 11.5rem 1fr auto; align-items: center; gap: 4px 24px; min-height: 84px; padding: 14px 0; border-bottom: 1px solid rgb(15 20 32 / .22); }
+.avenir time { font-weight: 560; } .avenir time::first-letter { text-transform: uppercase; }
+.avenir strong { display: block; font: 400 1.7rem/1.15 var(--titre); }
+.avenir em { font-style: normal; }
+.papier h3 { margin: 34px 0 12px; font-size: 1.5rem; }
+.passees { columns: 2; column-gap: 32px; }
+.passees li { display: flex; gap: 12px; padding: 5px 0; break-inside: avoid; } .passees time { flex: 0 0 6.4rem; }
+.vide { font: 400 1.5rem/1.3 var(--titre); } .vide .lien { font: 560 1rem/1.5 var(--texte); }
+
+/* Sons */
+.barre { appearance: none; display: block; width: calc(100% + 14px); height: 44px; margin: 8px -7px -4px; color: inherit; cursor: pointer; touch-action: pan-y; background: linear-gradient(currentColor, currentColor) 7px 50% / calc((100% - 14px) * var(--a, 0)) 3px no-repeat, linear-gradient(rgb(253 246 244 / .42), rgb(253 246 244 / .42)) 50% 50% / calc(100% - 14px) 3px no-repeat; }
+.barre:focus-visible { outline-offset: -5px; }
+.barre::-webkit-slider-runnable-track { background: none; } .barre::-moz-range-track { background: none; }
+.barre::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; rotate: 45deg; background: currentColor; transition: scale .25s; }
+.barre::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 0; rotate: 45deg; background: currentColor; transition: scale .25s; }
+.barre:is(:hover, :active)::-webkit-slider-thumb { scale: 1.3; } .barre:is(:hover, :active)::-moz-range-thumb { scale: 1.3; }
+.temps { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; font-size: 1rem !important; }
+.son .actions { margin-top: 14px; } .son .action { min-width: 8.5rem; justify-content: center; }
+.joue h3 { text-shadow: 0 0 34px rgb(255 170 90 / .75); }
+
+/* Booking */
+#booking .ecran { align-items: flex-end; padding-bottom: 92px; }
+#booking .mots { width: min(58rem, 100%); opacity: 1; translate: none; }
+#booking h2 { font-size: clamp(1.7rem, 2.3vw, 2.3rem); line-height: 1.15; letter-spacing: -.01em; }
+.adresse { margin: 2px 0 20px; font: 400 clamp(1.9rem, 5.4vw, 5.4rem)/1.15 var(--titre); letter-spacing: -.03em; overflow-wrap: anywhere; }
+.mots > .adresse { font-size: clamp(1.9rem, 5.4vw, 5.4rem); margin-top: 4px; }
+.actions, .reseaux { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
+.lien { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.lien:hover { text-decoration-thickness: 2px; }
+.etat { min-height: 1.5em; margin: 4px 0; }
+.image { display: none; }
+
+/* ---------- Menu du téléphone ---------- */
+.menu { border: 0; margin: 0; padding: 18px var(--marge) max(28px, env(safe-area-inset-bottom)); width: 100vw; height: 100dvh; max-width: none; max-height: none; background: var(--encre); color: var(--blanc); }
+.menu[open] { display: flex; flex-direction: column; animation: lever .5s ease-out; }
+.menu::backdrop { background: none; }
+.fermer { align-self: flex-end; }
+.menu ol { margin: auto 0; }
+.menu ol a { min-height: 52px; display: flex; align-items: center; font: 400 1.75rem/1.2 var(--titre); }
+.menu a[aria-current] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 8px; }
+.pied { display: flex; justify-content: space-between; margin-left: -14px; }
+@keyframes lever { from { opacity: 0; } }
+
+@media (max-width: 1100px) {
+  .chemin { display: none; }
+  .ouvrir { display: inline-flex; flex-direction: column; gap: 6px; min-width: 44px; justify-content: center; margin-right: -10px; }
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .haut { padding-block: 12px; }
+  .cote { gap: 14px; }
+  .haut .langues { display: none; }
+  /* Un seul endroit pour tous les textes : en bas, au-dessus du pouce, jamais coupés. */
+  section .ecran, .droite .ecran, section .tete .ecran { align-items: flex-end !important; justify-content: flex-start; padding: 84px 0 max(9svh, 48px) !important; }
+  .mots { translate: none; }
+  section .mots, section .tete .mots, #annees .feuille, #equipe .droite .mots { width: 100%; }
+  #clubs .feuille { max-width: none; padding: 0; color: inherit; background: none; box-shadow: none; }
+  #annees .feuille { padding: 20px 22px 22px; }
+  [data-lieu="dates"] .haut { background: var(--papier); }
+  #booking .ecran { padding-bottom: 20px !important; } .reseaux { gap: 2px 14px; font-size: .875rem; } .reseaux li { white-space: nowrap; }
+  .moments { margin-top: 12px; gap: 8px; } .moments strong { font-size: 1.2rem; }
+  .vue.libre { margin-top: 7svh; } .papier { padding: 22px 18px; }
+  .avenir li { grid-template-columns: 1fr auto; } .avenir time { grid-column: 1 / -1; }
+  .passees { columns: 1; }
+}
+/* Sans 3D : un arrêt sur image de chaque lieu, un voile derrière les textes, et les photos dans la page. */
+.sans3d body { --voile: 247 236 232; }
+.sans3d:is([data-lieu="sons"], [data-lieu="equipe"], [data-lieu="booking"], [data-lieu="ouverture"]) body { --voile: 20 22 42; }
+.sans3d:is([data-lieu="annees"], [data-lieu="clubs"], [data-lieu="galerie"], [data-lieu="artistes"]) { --haut: var(--encre); --bas: var(--encre); }
+.sans3d :is(#annees .tete, #clubs, #artistes) { color: var(--encre); }
+.sans3d[data-lieu="ouverture"] { --haut: var(--blanc); }
+.sans3d body::before, .sans3d body::after { content: ""; position: fixed; inset: 0; height: 100lvh; }
+.sans3d body::before { background: var(--fond) 50% 50% / cover; transition: background-image .8s; }
+.sans3d body::after { background: linear-gradient(90deg, rgb(var(--voile) / .86), rgb(var(--voile) / .5) 45%, transparent 75%), linear-gradient(0deg, rgb(var(--voile) / .7), transparent 22%), linear-gradient(180deg, rgb(var(--voile) / .7), transparent 16%); }
+.sans3d[data-lieu="ouverture"] body::after { background: linear-gradient(0deg, rgb(var(--voile) / .85), transparent 36%), linear-gradient(180deg, rgb(var(--voile) / .6), transparent 16%); }
+.sans3d .image { display: block; opacity: calc(6.25 - 12.5 * max(var(--d, 0), -1 * var(--d, 0))); height: min(74svh, 56vw); width: auto; max-width: 44vw; object-fit: cover; border: 12px solid var(--papier); box-shadow: 0 30px 70px -30px rgb(20 12 30 / .7); }
+.sans3d .ecran:has(.image) { flex-direction: row-reverse; justify-content: space-between; gap: 5vw; }
+.sans3d #clubs .ecran { padding: 0; } .sans3d #clubs .feuille { padding: 0; color: inherit; background: none; box-shadow: none; }
+.sans3d #artistes .grand { position: static; opacity: 1; font-size: clamp(3.4rem, 10vw, 10rem); }
+.sans3d #artistes .mots { width: 100%; }
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .sans3d body::after { background: linear-gradient(0deg, rgb(var(--voile) / .92), rgb(var(--voile) / .72) 45%, transparent 75%), linear-gradient(180deg, rgb(var(--voile) / .8), transparent 14%); }
+  .sans3d .ecran:has(.image) { flex-direction: column; justify-content: flex-end; align-items: flex-start !important; gap: 24px; }
+  .sans3d .image { width: 100%; max-width: 100%; height: 48svh; border-width: 8px; }
+}
+/* Mouvement réduit : la scène change d'un lieu à l'autre sans bouger, le texte apparaît avec elle. */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .mots { translate: none; } }
+/* Grand écran : la feuille des dates reste en place le temps de la lire */
+@media (min-aspect-ratio: 1/1) and (min-width: 761px) and (min-height: 780px) { .vue.libre { min-height: 292svh; } .papier { position: sticky; top: 96px; } }
+/* Téléphone couché : tout tient sous l'en-tête */
+@media (max-height: 520px) and (min-aspect-ratio: 3/2) {
+  #annees .feuille { width: 40vw; padding: 14px 22px 16px; margin-top: 64px; } #booking .mots > .adresse { font-size: 1.7rem; }
+  .haut .langues { display: none; }
+  #booking .ecran { padding-bottom: 12px; } #booking .mots { width: 56vw; } #booking h2 { font-size: 1.15rem; } #booking .mots > * + * { margin-top: 6px; }
+  .reseaux { gap: 0 16px; font-size: .875rem; }
+}
+/* Petits téléphones : l'adresse tient sur une ligne et laisse le logo libre */
+@media (max-aspect-ratio: 1/1) and (max-width: 374px), (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  #booking h2 { font-size: min(1.25rem, 5.4vw); } .mots > .adresse { font-size: min(1.9rem, 8.2vw); margin-bottom: 10px; }
+  .reseaux { gap: 0 12px; font-size: .875rem; }
+}
+
+/* ---------- Le chargement : un trait de pinceau sur des portes de papier, qui coulissent à l'ouverture ---------- */
+.attente { color: var(--encre); }
+.porte {
+  position: absolute; inset-block: 0; width: 50%; --bois: #3a2a20; --l: calc(100% / 3); --h: calc(100% / 7);
+  background:
+    linear-gradient(90deg, var(--bois) 2px, #0000 2px) 0 0 / var(--l) 100%,
+    linear-gradient(var(--bois) 2px, #0000 2px) 0 0 / 100% var(--h),
+    radial-gradient(90% 70% at var(--cote) 46%, #fdf4e2, #ead9bd 62%, #cdb594);
+  box-shadow: inset 0 0 0 clamp(8px, 1.1vw, 16px) var(--bois);
+}
+.porte:nth-of-type(1) { left: 0; --cote: 100%; } .porte:nth-of-type(2) { right: 0; --cote: 0%; }
+.encre { --bord-h: clamp(26px, 5svh, 52px); --bord-l: clamp(20px, 3.4vw, 56px); position: absolute; left: 50%; top: 50svh; width: min(74vw, 980px); padding: var(--bord-h) var(--bord-l); transform: translate(-50%, -50%); background: #f8ecd8; box-shadow: 0 0 0 2px #3a2a20, 0 24px 60px -30px #3a2a20b3; }
+.encre svg { display: block; width: 100%; height: clamp(34px, 7svh, 62px); fill: #0f142021; }
+.glisse { position: absolute; top: var(--bord-h); inset-inline: var(--bord-l); clip-path: inset(0 calc((1 - var(--part, 0)) * 100%) 0 0); transition: clip-path 0.7s cubic-bezier(0.3, 0.6, 0.3, 1); }
+.glisse svg { fill: var(--vermillon); }
+.attente .compte { float: left; margin-top: 0.16em; font: 400 clamp(52px, 9.5svh, 92px)/1 var(--titre); }
+.attente .legende { text-align: right; margin-top: clamp(16px, 2.6svh, 24px); font-size: 1rem; }
+.ouvre .encre { opacity: 0; transition: opacity 0.35s; }
+.ouvre .porte { transition: transform 1.35s cubic-bezier(0.6, 0, 0.15, 1); }
+.ouvre .porte:nth-of-type(1) { transform: translateX(-101%); } .ouvre .porte:nth-of-type(2) { transform: translateX(101%); }
+@media (max-width: 760px) { .porte { --l: 50%; } .encre { width: calc(100vw - 48px); } }
+@media (prefers-reduced-motion: reduce) { .ouvre .porte { transform: none !important; opacity: 0; transition: opacity 0.4s; } }

@@ -1,0 +1,545 @@
+@import "../src/attente.css";
+@import "@fontsource-variable/unbounded/wght.css";
+@import "@fontsource-variable/figtree/wght.css";
+@import "lenis/dist/lenis.css";
+
+/* Toutes les couleurs et tous les coins du site sont ici. */
+:root {
+  --bleu: #1b35ff;
+  --rouge: #dc200e;
+  --blanc: #fff7ec;
+  --nuit: #0b1040;
+  --sable: #f3dfc4;
+
+  --rayon: clamp(13px, 10px + 0.6vw, 20px); /* grandes boîtes, images, vidéos, panneaux */
+  --rayon-petit: 9px;                       /* cartes, boutons, menu, mentions */
+
+  --marge: max(clamp(12px, 1.4vw, 22px), env(safe-area-inset-left), env(safe-area-inset-right));
+  --sortie: cubic-bezier(0.16, 1, 0.3, 1);
+  --rebond: linear(0, 0.36 14%, 0.86 30%, 1.05 41%, 1.08 48%, 1.03 62%, 0.995 78%, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--blanc); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html.a-entrer { overflow: hidden; }
+body {
+  color: var(--nuit); background: var(--blanc);
+  font: 500 16px/1.4 "Figtree Variable", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+}
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--nuit); outline-offset: 3px; box-shadow: 0 0 0 3px var(--blanc); }
+section:focus, main:focus { outline: none; box-shadow: none; }
+
+.titre, .nom, .styles, .an, .entree-nom, .email, .entrer, .moments strong,
+.enseigne h3, .nom-artiste, .jour, .ou h3, .aucune p, .initiale, .membre h3 {
+  font-family: "Unbounded Variable", "Arial Black", sans-serif;
+}
+/* Le logo de DEVV, dans la couleur du texte. */
+.marque { display: block; aspect-ratio: 1794 / 342; background: currentColor; mask: url("/media/logo/devv-logo.webp") center / contain no-repeat; }
+.invisible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.saut { position: fixed; z-index: 40; top: 8px; left: 8px; padding: 12px 18px; border-radius: var(--rayon-petit); background: var(--nuit); color: var(--blanc); translate: 0 -200%; }
+.saut:focus { translate: none; }
+[hidden] { display: none !important; }
+.sans-js { padding: 40vh 24px; text-align: center; }
+
+/* ---------- Entrée : un trou rond s'ouvre depuis le bouton ---------- */
+
+@property --trou { syntax: "<length>"; inherits: false; initial-value: 0px; }
+/* --rond : hauteur du bouton « Entrer », d'où part l'ouverture. */
+.entree, .attente { --rond: 66svh; }
+.entree { display: none; }
+.a-entrer .entree {
+  position: fixed; inset: 0; z-index: 30; height: 100lvh;
+  display: grid; place-content: center; justify-items: center;
+  background: var(--rouge); color: var(--blanc);
+}
+.trou .entree, .ouvre:not(.a-entrer) .attente {
+  pointer-events: none;
+  mask: radial-gradient(circle at 50% var(--rond), transparent var(--trou), #000 calc(var(--trou) + 1px));
+  animation: ouvrir 1.25s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+@keyframes ouvrir { to { --trou: 150vmax; } }
+.entree-nom { position: absolute; top: calc(var(--rond) - 34svh); left: 50%; translate: -50% -50%; margin: 0; pointer-events: none; }
+.entree-nom .marque { width: min(95vw, 190svh); }
+.entrer {
+  position: absolute; top: var(--rond); left: 50%; translate: -50% -50%;
+  width: min(clamp(150px, 15vw, 210px), 38svh); aspect-ratio: 1; border-radius: 50%;
+  background: var(--bleu); color: var(--blanc); font-size: clamp(17px, 1.5vw, 22px); font-weight: 700;
+  transition: scale 0.5s var(--rebond);
+}
+.anime.a-entrer:not(.trou, .charge) .entree .entrer { animation: respirer 2.4s ease-in-out infinite; }
+@keyframes respirer { 50% { scale: 1.06; } }
+
+@media (orientation: portrait) {
+  .entree, .attente { --rond: 60svh; }
+  .entree-nom { top: calc(var(--rond) - 25svh); }
+}
+@media (max-height: 540px) {
+  .entree, .attente { --rond: 68svh; }
+  .entree-nom { top: 26svh; }
+  .entree-nom .marque { width: min(80vw, 170svh); }
+}
+
+/* ---------- Le chargement : même écran rouge, le logo se remplit et le rond compte ---------- */
+
+@property --trace { syntax: "<number>"; inherits: true; initial-value: 0; }
+.attente { --trace: var(--part, 0); background: var(--rouge); color: var(--blanc); transition: --pour-cent 0.5s linear, --trace 0.5s linear !important; }
+.attente .marque { background: linear-gradient(90deg, var(--blanc) calc(var(--trace) * 100%), #8d1005 0); }
+.attente .entrer { display: grid; place-content: center; text-align: center; cursor: progress; }
+.attente .compte { font-size: clamp(46px, 4.6vw, 66px); font-weight: 800; line-height: 1; letter-spacing: -0.05em; }
+.attente .legende { margin-top: 6px; font: 600 14px/1 "Figtree Variable", sans-serif; }
+/* Première visite : le compteur laisse la place à « Entrer ». Ensuite, le trou s'ouvre tout seul. */
+.ouvre.a-entrer .attente { opacity: 0; transition: opacity 0.4s !important; }
+html:not(.anime).ouvre .attente { opacity: 0; mask: none; animation: none; transition: opacity 0.4s !important; }
+
+/* ---------- Barre du haut ---------- */
+
+.tete { position: fixed; z-index: 20; top: calc(var(--marge) + 10px); inset-inline: calc(var(--marge) + 10px); display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.tete a, .tete button { pointer-events: auto; }
+.panneau { display: contents; }
+.bulle { border-radius: var(--rayon-petit); background: var(--blanc); color: var(--nuit); box-shadow: 0 0 0 1px rgb(11 16 64 / 0.1); font-weight: 700; font-size: 15px; }
+/* Blanc sur un fond sombre, bleu nuit sur un fond clair (classe .fonce posée par main.js). */
+.logo, .traits { color: var(--blanc); transition: color 0.3s, opacity 0.3s; }
+.logo.fonce, .traits.fonce { color: var(--nuit); }
+.logo { display: grid; place-items: center; height: 48px; padding: 0 10px; }
+.logo.cache:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.logo .marque { width: 84px; }
+.traits { display: none; }
+.menu, .langues { display: flex; gap: 2px; padding: 3px; }
+.menu a, .langues button { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 clamp(9px, 1.15vw, 16px); border-radius: calc(var(--rayon-petit) - 3px); transition: background-color 0.25s, color 0.25s; }
+.langues button { padding: 0; font-size: 14px; }
+.sites { display: grid; place-items: center; min-width: 44px; height: 50px; padding: 0 12px; margin-left: auto; margin-right: 8px; font-size: 14px; white-space: nowrap; }
+.menu a[aria-current], .langues button[aria-pressed="true"] { background: var(--nuit); color: var(--blanc); }
+
+/* ---------- Images ---------- */
+
+.film, .photo { position: relative; display: block; overflow: hidden; background: var(--nuit); }
+.film :is(img, video, canvas), .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film :is(video, canvas) { opacity: 0; }
+.film .visible { opacity: 1; }
+
+/* ---------- Accueil ---------- */
+
+.accueil { background: var(--bleu); color: var(--blanc); }
+.scene { position: relative; overflow: clip; }
+.scene > .nom { position: relative; height: 100svh; }
+.capsule { --haut: 20svh; --cote: 33vw; position: absolute; inset: 0 0 auto; height: 100svh; clip-path: inset(var(--haut) var(--cote) round var(--rayon)); }
+.capsule .film { position: absolute; inset: 0; }
+.capsule-voile { position: absolute; inset: 0; background: rgb(11 16 64 / 0.5); opacity: 0; }
+/* Le logo derrière, la photo de DEVV devant. */
+.nom { font-weight: 900; line-height: 0.76; letter-spacing: -0.055em; }
+.nom > :not(.invisible) { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; }
+.nom-1 { top: 24svh; width: min(95vw, 190svh); }
+.detoure { bottom: 0; height: min(86svh, 158vw); width: auto; }
+.styles { display: grid; align-content: center; min-height: 100svh; padding: 12svh 5vw; font-weight: 900; font-size: min(11.4vw, 21svh); line-height: 1.02; letter-spacing: -0.05em; }
+.style { display: block; white-space: nowrap; overflow: clip; padding-bottom: 0.16em; margin-bottom: -0.16em; }
+.style > span { display: inline-block; }
+
+/* Avec les animations au défilement : la capsule s'ouvre jusqu'au plein écran. */
+.defile {
+  .accueil { height: 330svh; view-timeline: --accueil; }
+  .scene { position: sticky; top: 0; height: 100svh; }
+  .styles { position: absolute; inset: 0; min-height: 0; padding-block: 0; }
+  .capsule, .capsule-voile, .nom-1, .detoure, .style > span { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --accueil; } /* pas de raccourci : sans nom, la construction l'efface */
+  .capsule { animation-name: grandir; animation-range: contain 2% contain 46%; }
+  .capsule-voile { animation-name: apparaitre; animation-range: contain 34% contain 52%; }
+  .nom-1 { animation-name: partir-haut; animation-range: contain 0% contain 42%; }
+  .detoure { animation-name: descendre; animation-range: contain 0% contain 40%; }
+  .style > span { animation-name: lever; animation-range: contain calc(46% + var(--i) * 9%) contain calc(60% + var(--i) * 9%); }
+}
+@keyframes grandir { to { clip-path: inset(0 0 round 0px); } }
+@keyframes apparaitre { to { opacity: 1; } }
+@keyframes partir-haut { to { transform: translateY(-75svh); } }
+@keyframes descendre { to { transform: translateY(105%); } }
+@keyframes lever { from { transform: translateY(112%); } }
+
+/* ---------- Mots qui montent ---------- */
+
+.titre { font-weight: 900; letter-spacing: -0.05em; line-height: 1.04; text-wrap: balance; }
+.mot { display: inline-block; overflow: clip; padding: 0.12em 0.05em 0.18em 0; margin: -0.12em -0.05em -0.18em 0; }
+.mot > span { display: inline-block; }
+.anime .voir .mot > span { transform: translateY(125%) rotate(6deg); transform-origin: 0 100%; transition: transform 1s var(--sortie) calc(var(--i) * 80ms); }
+.anime .vu .mot > span { transform: none; }
+
+/* ---------- Années ---------- */
+
+.annees { padding: 0 var(--marge) calc(var(--marge) + var(--rayon)); background: var(--blanc); }
+.annees > .titre { padding: 22svh 3vw 16svh; font-size: clamp(44px, 10.4vw, 190px); color: var(--rouge); }
+
+.annee { position: sticky; top: var(--marge); height: calc(100svh - 2 * var(--marge)); }
+.annee:not(:last-child) { margin-bottom: 45svh; }
+.boite {
+  position: relative; height: 100%; overflow: clip; border-radius: var(--rayon);
+  background: var(--fond); color: var(--encre);
+  padding: 84px clamp(20px, 3vw, 48px) 88px;
+}
+.bleu { --fond: var(--bleu); --encre: var(--blanc); --carte: var(--blanc); --carte-encre: var(--nuit); }
+.rouge { --fond: var(--rouge); --encre: var(--blanc); --carte: var(--blanc); --carte-encre: var(--nuit); }
+.blanc { --fond: var(--sable); --encre: var(--bleu); --carte: var(--bleu); --carte-encre: var(--blanc); }
+.nuit { --fond: var(--nuit); --encre: var(--blanc); --carte: var(--rouge); --carte-encre: var(--blanc); }
+
+.an { font-weight: 900; line-height: 1; letter-spacing: -0.06em; font-size: var(--taille); }
+.compteur { display: flex; }
+.chiffre { display: block; height: 0.8em; overflow: clip; padding-right: 0.04em; margin-right: -0.04em; }
+.rouleau { display: block; transform: translateY(calc(var(--a) * -1em - 0.1em)); }
+.rouleau b { display: block; height: 1em; font-weight: inherit; text-align: center; }
+.anime .annee:not(.vu) .rouleau { transform: translateY(calc(var(--de) * -1em - 0.1em)); }
+.anime .rouleau { transition: transform 1.5s var(--sortie) calc(var(--i) * 110ms); }
+
+.moments { display: flex; flex-wrap: wrap; gap: 10px; }
+.moments li { flex: 1 1 200px; max-width: 340px; padding: 16px 20px 18px; border-radius: var(--rayon-petit); background: var(--carte); color: var(--carte-encre); }
+.moments strong { display: block; font-size: 17px; line-height: 1.15; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 6px; }
+.anime .moments li { transition: transform 0.9s var(--rebond) calc(350ms + var(--i) * 110ms); }
+.anime .annee:not(.vu) .moments li { transform: translateY(60svh); }
+.exemple { display: inline-block; padding: 5px 11px; border-radius: var(--rayon-petit); border: 1.5px solid currentColor; font-size: 13px; font-weight: 700; line-height: 1.3; }
+.boite > .exemple { background: var(--carte); color: var(--carte-encre); border-color: transparent; position: absolute; top: 88px; right: clamp(20px, 3vw, 48px); z-index: 2; }
+
+.boite .film, .boite .photo { position: absolute; border-radius: var(--rayon); }
+.boite .moments { position: absolute; z-index: 2; left: clamp(16px, 3vw, 48px); right: clamp(16px, 3vw, 48px); bottom: 36px; }
+
+/* 1. Année géante à gauche, vidéo à droite */
+.cote { --taille: min(25vw, 48svh); }
+.cote .an { position: relative; z-index: 1; }
+.cote .principal { right: 3vw; bottom: 3vw; width: 44%; height: 58%; }
+.cote .p2 { right: 40vw; bottom: 38svh; width: 15%; aspect-ratio: 4/5; }
+.cote .p3 { display: none; }
+.cote .moments { right: 52%; }
+
+/* 2. L'année coupée en deux par la vidéo */
+.centre { --taille: min(24vw, 52svh); }
+.centre .an { position: absolute; inset: 0 2vw; display: grid; align-items: center; }
+.centre .compteur { justify-content: space-between; }
+.centre .chiffre:nth-child(2) { margin-right: auto; }
+.centre .principal { left: 50%; top: 84px; bottom: 40px; translate: -50% 0; width: min(31%, 48svh); }
+.centre .photo { display: none; }
+.centre .moments { justify-content: space-between; }
+.centre .moments li { flex-grow: 0; flex-basis: 25%; }
+
+/* 3. Trois images de tailles différentes, année en bas */
+.trio { --taille: min(15.4vw, 34svh); }
+.trio .an { position: absolute; left: 3vw; bottom: 44px; }
+.trio .film, .trio .photo { top: 84px; }
+.trio .p2 { left: 3vw; width: 21%; height: 34%; }
+.trio .principal { left: calc(3vw + 21% + 14px); width: 41%; height: 50%; }
+.trio .p3 { right: 3vw; left: calc(3vw + 62% + 28px); height: 42%; }
+.trio .moments { left: calc(3vw + 62% + 28px); right: 3vw; flex-direction: column; }
+.trio .moments li { flex: none; max-width: none; padding: 14px 18px; }
+.trio > .boite > .exemple { top: auto; bottom: calc(44px + var(--taille) * 0.8 + 18px); right: auto; left: 3.4vw; }
+
+/* 4. Le plus grand moment : vidéo plein cadre */
+.plein { --taille: min(25.5vw, 62svh); }
+.plein .principal { inset: 0; border-radius: inherit; }
+.plein .principal::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgb(11 16 64 / 0.66)); }
+.plein .principal :is(img, video, canvas) { object-position: 50% 22%; }
+.plein .an { position: absolute; z-index: 1; inset: 0 0 40px; display: grid; place-items: end center; }
+/* Sur grand écran, le texte passe à droite du visage, au-dessus de l'année. */
+@media (min-width: 761px) { .plein .moments { inset: auto 36px calc(56px + var(--taille) * 0.8) auto; } }
+.plein .moments { justify-content: center; }
+.plein .moments li { flex: 0 1 auto; padding: 18px 28px 20px; text-align: center; max-width: none; }
+.plein .moments strong { font-size: clamp(18px, 2vw, 28px); }
+
+.defile {
+  .annee { view-timeline: var(--moi); }
+  .annee:not(:last-child) .boite { animation: reculer linear both; animation-timeline: var(--apres); animation-range: entry 10% entry 100%; }
+  .boite .film :is(img, video, canvas), .boite .photo img { height: 124%; top: -12%; animation: glisser linear both; animation-timeline: var(--moi); animation-range: entry 0% contain 100%; }
+}
+@keyframes reculer { to { transform: scale(0.9) rotate(-1.5deg); } }
+@keyframes glisser { from { transform: translateY(-9%); } to { transform: translateY(9%); } }
+
+/* ---------- Booking ---------- */
+
+.booking {
+  min-height: 100svh; padding: 104px calc(var(--marge) + 3vw) 48px;
+  display: grid; align-content: center; justify-items: start; gap: clamp(20px, 3svh, 32px);
+  background: var(--bleu); color: var(--blanc);
+}
+.booking .titre { font-size: clamp(38px, min(7.4vw, 11.5svh), 132px); max-width: 11em; }
+.copier { max-width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: clamp(18px, 2vw, 30px) clamp(18px, 2.2vw, 34px); border-radius: var(--rayon-petit); background: var(--blanc); color: var(--nuit); text-align: left; transition: scale 0.5s var(--rebond); user-select: text; -webkit-user-select: text; }
+.email { font-weight: 800; letter-spacing: -0.05em; line-height: 1.05; font-size: clamp(20px, 4.2vw, 68px); }
+.copie { font-weight: 700; padding: 10px 16px; border-radius: calc(var(--rayon-petit) - 2px); background: var(--bleu); color: var(--blanc); }
+.liens { display: flex; flex-wrap: wrap; gap: 10px; }
+.pastille { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: var(--rayon-petit); border: 2px solid var(--blanc); font-weight: 700; transition: background-color 0.25s, color 0.25s; }
+.pastille.a-venir { border-style: dashed; }
+.pastille small { font-size: 14px; font-weight: 500; }
+
+@media (hover: hover) {
+  .entrer:hover { scale: 1.08; }
+  .copier:hover { scale: 1.015; }
+  .menu a:not([aria-current]):hover { background: var(--bleu); color: var(--blanc); }
+  a.pastille:hover { background: var(--blanc); color: var(--bleu); }
+}
+.entrer:active, .copier:active { scale: 0.95; }
+.sans-jeu, .sans-jeu * { transition: none !important; }
+
+/* ---------- Une feuille par section, posée sur la précédente ---------- */
+
+.feuille { position: relative; overflow: clip; margin-top: calc(var(--rayon) * -1); border-radius: var(--rayon) var(--rayon) 0 0; }
+.ouverture { display: flex; flex-wrap: wrap; align-items: end; gap: 18px 28px; padding: max(20svh, 110px) 3vw 9svh; }
+.clubs .ouverture, .artistes .ouverture { margin-inline: var(--marge); }
+.ouverture .titre { font-size: clamp(38px, 9vw, 164px); }
+.ouverture .exemple, .etiquette, .etiquette + .exemple { background: var(--blanc); color: var(--nuit); border-color: var(--blanc); }
+.artiste .exemple { border-color: var(--nuit); }
+.etiquette + .exemple { display: inline-grid; align-items: center; }
+.artistes .ouverture .exemple, .equipe .ouverture .exemple { border-color: currentColor; background: none; }
+.etiquette { display: inline-block; padding: 7px 13px 8px; border-radius: var(--rayon-petit); font: 700 clamp(14px, 1.15vw, 17px)/1.2 "Figtree Variable", sans-serif; letter-spacing: 0; }
+.bouton { display: inline-grid; grid-auto-flow: column; place-content: center; align-items: center; gap: 0.35em; min-height: 52px; padding: 0 24px; border-radius: var(--rayon-petit); background: var(--bleu); color: var(--blanc); font-weight: 700; font-size: 17px; white-space: nowrap; transition: background-color 0.25s, scale 0.4s var(--rebond); }
+.bouton.a-venir { background: none; color: var(--nuit); box-shadow: inset 0 0 0 1.5px rgb(11 16 64 / 0.35); }
+/* Navigateur sans animations au défilement : les blocs montent une fois. */
+.anime:not(.defile) .monte { transition: transform 0.9s var(--sortie), opacity 0.6s; }
+.anime:not(.defile) .monte:not(.vu) { transform: translateY(70px); opacity: 0; }
+
+/* ---------- Clubs : le nom passe en géant sur la photo ---------- */
+
+.clubs { background: var(--bleu); color: var(--blanc); }
+.salles { --cote: min(82vw, 60svh); --trajet: 14vw; --pas: 78svh; padding-bottom: 12svh; }
+.salle { display: grid; place-items: center; min-height: var(--pas); }
+.salle > * { grid-area: 1 / 1; }
+.affiche { width: var(--cote); aspect-ratio: 4 / 5; border-radius: var(--rayon); }
+.affiche::after { content: ""; position: absolute; inset: 0; background: rgb(11 16 64 / 0.48); }
+.affiche.vide { background: var(--rouge); }
+.affiche.vide::after { background: none; }
+.enseigne { position: relative; width: 100%; text-align: center; }
+.enseigne h3 { font-weight: 900; font-size: min(19vw, 34svh, 90vw / (var(--l) * 0.8)); line-height: 0.98; letter-spacing: -0.055em; overflow-wrap: break-word; padding: 0 3vw; }
+.enseigne p { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+
+/* La photo reste au centre, la suivante monte par-dessus quand son club arrive. */
+.defile {
+  .salles { display: grid; grid-template: repeat(var(--n), var(--pas)) / 100%; justify-items: center; align-items: center; }
+  .salle { display: contents; }
+  .salle > .affiche { --bord: calc((var(--pas) - var(--cote) * 1.25) / 2); grid-area: 1 / 1 / -1 / 2; align-self: start; position: sticky; top: calc(50svh - var(--cote) * 0.625); margin-block: var(--bord); }
+  .salle > .enseigne { grid-area: var(--i) / 1; z-index: 1; view-timeline: var(--club); }
+  .salle:not(:first-child) > .affiche { animation: devoiler linear both; animation-timeline: var(--club); animation-range: cover 14% cover 40%; }
+  .salle > .affiche img { height: 116%; animation: glisser-photo linear both; animation-timeline: var(--club); }
+  .enseigne h3 { animation: traverser linear both; animation-timeline: var(--club); }
+  .salle:nth-child(even) h3 { animation-direction: reverse; }
+}
+@keyframes devoiler { from { clip-path: inset(100% 0 0 round var(--rayon)); } to { clip-path: inset(0 round var(--rayon)); } }
+@keyframes glisser-photo { from { transform: translateY(0); } to { transform: translateY(-13.7%); } }
+@keyframes traverser { from { transform: translateX(calc(var(--trajet) * -1)); } 44%, 56% { transform: none; } to { transform: translateX(var(--trajet)); } }
+
+/* ---------- Artistes : les noms traversent, un bandeau s'ouvre au centre ---------- */
+
+.artistes { padding-bottom: 20svh; background: var(--blanc); color: var(--nuit); }
+.artiste { position: relative; display: grid; color: var(--fond); }
+.artiste > * { grid-area: 1 / 1; }
+.ligne { padding: 0.5vw 3vw 1.2vw; margin-inline: var(--marge); font-weight: inherit; }
+.passage { display: inline-flex; align-items: center; gap: 2vw; max-width: 100%; }
+.nom-artiste { font-weight: 900; font-size: min(26vw, 80vw / (var(--l) * 0.8)); line-height: 1.12; letter-spacing: -0.055em; overflow-wrap: anywhere; }
+.artiste .etiquette { flex: none; background: var(--nuit); color: var(--blanc); }
+.artiste:nth-child(even) .ligne { text-align: right; }
+.nom-artiste span:not(.invisible) { font-size: 0.4em; vertical-align: 0.7em; }
+.bande { display: none; }
+.artiste:has(:focus-visible) .bande { visibility: hidden; } /* laisse voir le contour du lien */
+
+.defile {
+  .artiste { view-timeline: --artiste; }
+  .artiste:nth-child(n) .ligne { text-align: left; }
+  .bande { display: block; pointer-events: none; background: var(--fond); color: var(--encre); border-radius: var(--rayon); animation: ouvrir-bande linear both; animation-timeline: --artiste; animation-range: cover 34% cover 68%; }
+  .bande .etiquette { background: var(--blanc); color: var(--nuit); }
+  .passage { animation: longer linear both; animation-timeline: --artiste; animation-range: cover 12% cover 88%; }
+  .artiste:nth-child(even) .passage { animation-direction: reverse; }
+}
+/* Écran bas : le bandeau se referme avant de passer sous le menu. */
+@media (max-height: 540px) { .defile .bande { animation-range: cover 20% cover 52%; } }
+@keyframes ouvrir-bande { from { clip-path: inset(0 100% 0 0 round var(--rayon)); } 34%, 66% { clip-path: inset(0 round var(--rayon)); } to { clip-path: inset(0 0 0 100% round var(--rayon)); } }
+/* D'un bord à l'autre, sans jamais sortir : largeur de la page moins celle du nom. */
+@keyframes longer { to { transform: translateX(calc(100vw - 6vw - 2 * var(--marge) - 100%)); } }
+
+/* ---------- Dates : un tableau de départs, les lignes se déplient ---------- */
+
+.dates { padding: 0 var(--marge) 20svh; background: var(--rouge); color: var(--blanc); }
+.dates li + li { margin-top: 10px; }
+.billet { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: clamp(18px, 2.6vw, 44px); padding: 10px clamp(16px, 2.4vw, 40px) 10px 10px; border-radius: var(--rayon); background: var(--blanc); color: var(--nuit); }
+.jour { display: grid; place-content: center; justify-items: center; width: clamp(150px, 16vw, 250px); aspect-ratio: 1.12; border-radius: calc(var(--rayon) - 6px); background: var(--bleu); color: var(--blanc); font-weight: 900; }
+.jour b { font-size: clamp(72px, 8.4vw, 132px); line-height: 0.86; letter-spacing: -0.07em; font-weight: 900; }
+.jour span { margin-top: 0.5em; font-size: clamp(15px, 1.4vw, 21px); font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+.dates li:nth-child(even) .jour { background: var(--nuit); }
+.ou h3 { font-weight: 900; font-size: clamp(34px, 4.5vw, 72px); line-height: 1.02; letter-spacing: -0.055em; overflow-wrap: anywhere; }
+.ou p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 12px; font-size: clamp(16px, 1.3vw, 20px); }
+.ou time::first-letter { text-transform: uppercase; }
+.passees { margin-top: clamp(56px, 9vw, 130px); }
+.passees h3 { font-weight: 900; font-size: clamp(28px, 3.2vw, 52px); line-height: 1.05; letter-spacing: -0.045em; }
+.passees h3 + .exemple { display: inline-block; margin-top: 12px; }
+.passees ul { margin-top: 22px; }
+.dates .passees li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr); align-items: baseline; gap: 2px 24px; margin: 0; padding: 16px 0; border-top: 2px solid; font-size: clamp(17px, 1.4vw, 21px); }
+@media (max-width: 760px) { .dates .passees li { grid-template-columns: 1fr; } }
+.aucune { grid-template-columns: 1fr; justify-items: start; gap: 28px; padding: clamp(24px, 5vw, 80px); }
+.aucune p { font-weight: 900; font-size: clamp(28px, 5vw, 80px); line-height: 1.08; letter-spacing: -0.05em; text-wrap: balance; }
+
+.defile {
+  .date { view-timeline: --date; }
+  .date .billet { transform-origin: 50% 0; animation: deplier linear both; animation-timeline: --date; animation-range: entry 0% cover 34%; }
+  .date .jour > * { animation: lever linear both; animation-timeline: --date; animation-range: entry 60% cover 40%; }
+  .date .jour { overflow: clip; }
+}
+.defile .date .jour span { animation-name: lever-mois; }
+@keyframes lever-mois { from { transform: translateY(700%); } }
+@keyframes deplier { from { transform: perspective(1400px) rotateX(-82deg); } to { transform: perspective(1400px) rotateX(0deg); } }
+
+/* ---------- Sets et sons : la ligne s'ouvre depuis le bouton ---------- */
+
+.sons { padding: 0 var(--marge) 20svh; background: var(--nuit); color: var(--blanc); }
+.sons li + li { margin-top: 10px; }
+.sons .billet { position: relative; isolation: isolate; overflow: clip; }
+.jouer { align-content: center; background: var(--rouge); transition: background-color 0.25s; }
+.sons li:nth-child(even) .jouer { background: var(--bleu); }
+.jouer svg { width: clamp(52px, 5.4vw, 86px); fill: currentColor; transition: scale 0.5s var(--rebond); }
+.arreter, .joue .lire { display: none; }
+.joue .arreter { display: inline; }
+.temps { font-variant-numeric: tabular-nums; }
+.reglage { display: block; width: 100%; height: 44px; margin: 0; background: none; appearance: none; cursor: pointer; touch-action: pan-y; }
+.reglage[hidden] { display: none; }
+.reglage::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(90deg, var(--rouge) calc(var(--avance, 0) * 100%), var(--nuit) 0); }
+.reglage::-moz-range-track { height: 4px; background: linear-gradient(90deg, var(--rouge) calc(var(--avance, 0) * 100%), var(--nuit) 0); }
+.reglage::-webkit-slider-thumb { appearance: none; width: 12px; height: 28px; margin-top: -12px; background: var(--rouge); }
+.reglage::-moz-range-thumb { width: 12px; height: 28px; border: 0; border-radius: 0; background: var(--rouge); }
+.sons .bouton { background: var(--nuit); }
+.defile {
+  .piste { view-timeline: --piste; }
+  .piste .billet { animation: ouvrir-piste linear both; animation-timeline: --piste; animation-range: entry 30% cover 28%; }
+}
+@keyframes ouvrir-piste { from { clip-path: inset(0 calc(100% - clamp(150px, 16vw, 250px) - 20px) 0 0 round var(--rayon)); } to { clip-path: inset(0 round var(--rayon)); } }
+
+/* ---------- Équipe : quatre blocs qui montent à des hauteurs différentes ---------- */
+
+.equipe { padding: 0 var(--marge) calc(16svh + var(--rayon)); background: var(--sable); color: var(--nuit); }
+.equipe ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); align-items: end; gap: 6svh 12px; }
+.portrait { --haut: 58svh; position: relative; height: var(--haut); container-type: inline-size; overflow: clip; border-radius: var(--rayon); background: var(--fond); color: var(--encre); }
+.membre:nth-child(4n + 2) .portrait { --haut: 42svh; }
+.membre:nth-child(4n + 3) .portrait { --haut: 70svh; }
+.membre:nth-child(4n) .portrait { --haut: 50svh; }
+.portrait.clair { --fond: var(--blanc); --encre: var(--rouge); }
+.visage { position: absolute; inset: 0; }
+.initiale { position: absolute; left: 50%; bottom: -0.14em; translate: -50% 0; font-weight: 900; font-size: min(76cqw, 46svh); line-height: 1; letter-spacing: -0.04em; }
+.membre h3 { margin-top: 18px; font-weight: 800; font-size: clamp(17px, 1.6vw, 25px); line-height: 1.15; letter-spacing: -0.04em; }
+.membre p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 30px; margin-top: 5px; font-size: 17px; }
+
+.defile {
+  .membre { view-timeline: --membre; }
+  .portrait { animation: pousser linear both; animation-timeline: --membre; animation-range: entry calc(var(--i) * 6%) cover calc(38% + var(--i) * 4%); }
+  .initiale { animation: hisser linear both; animation-timeline: --membre; animation-range: entry 20% cover 52%; }
+}
+@keyframes pousser { from { clip-path: inset(92% 0 0 round var(--rayon)); } to { clip-path: inset(0 round var(--rayon)); } }
+@keyframes hisser { from { transform: translateY(70%); } }
+
+@media (hover: hover) {
+  a.bouton:hover { background: var(--nuit); }
+  .sons a.bouton:hover { background: var(--bleu); }
+  .jouer:hover svg { scale: 1.12; }
+  .nom-artiste a:hover { text-decoration: underline; text-decoration-thickness: 0.06em; }
+}
+a.bouton:active { scale: 0.95; }
+.jouer:active svg { scale: 0.9; }
+
+/* Tablette étroite : sept liens tiennent à côté du logo. */
+@media (min-width: 761px) and (max-width: 819px) { .menu a { padding-inline: 5px; } .sites { flex: none; } }
+
+/* ---------- Téléphone ---------- */
+
+@media (max-width: 760px) {
+  .capsule { --haut: 22svh; --cote: 13vw; }
+  .nom-1 { top: 17svh; }
+  .styles { font-size: 11.4vw; padding-inline: 6vw; }
+  .annees > .titre { font-size: 15.5vw; }
+  .boite { padding: 78px 16px 84px; }
+  .boite > .exemple { top: 78px; right: 16px; }
+  .annee { --taille: min(23vw, 20svh); }
+  .plein { --taille: 24vw; }
+  .annee .an { position: relative; inset: auto; display: block; margin-top: 34px; }
+  .annee .compteur { justify-content: flex-start; }
+  .annee .moments { left: 14px; right: 14px; bottom: 14px; gap: 8px; }
+  .annee .moments li { flex: 1 1 100%; max-width: none; padding: 13px 16px 14px; }
+  .annee .moments strong { font-size: 16px; margin-bottom: 2px; }
+  .boite .film, .boite .photo { --sous: calc(78px + 34px + var(--taille) * 0.8 + 18px); }
+  .cote .principal, .centre .principal { left: 14px; right: 14px; width: auto; translate: none; top: var(--sous); bottom: calc(14px + 2 * 78px + 8px); height: auto; }
+  .cote .p2 { display: none; }
+  .trio .film, .trio .photo { --bas: calc(14px + 2 * 78px + 8px); --part: calc((100svh - 2 * var(--marge) - var(--sous) - var(--bas)) * 0.42); height: auto; }
+  .trio .principal { top: var(--sous); bottom: calc(var(--bas) + var(--part) + 8px); left: 14px; right: 14px; width: auto; }
+  .trio .p2, .trio .p3 { top: auto; bottom: var(--bas); height: var(--part); }
+  .trio .p2 { left: 14px; width: calc(38% - 14px); }
+  .trio .p3 { left: calc(38% + 8px); right: 14px; width: auto; }
+  .trio > .boite > .exemple { bottom: auto; left: auto; }
+  .plein .an { position: absolute; inset: 0 0 112px; display: grid; place-items: end center; margin: 0; }
+  .plein .principal { bottom: 0; inset: 0; border-radius: inherit; }
+  .booking .titre { font-size: 11.6vw; }
+  .email { font-size: min(6.6vw, 40px); }
+  .booking { gap: 16px; padding-top: 100px; }
+  .liens { gap: 8px; }
+  .pastille { min-height: 44px; padding: 0 16px; }
+  .pastille.a-venir { display: inline-grid; align-content: center; gap: 0; line-height: 1.25; }
+
+  .ouverture { padding: max(15svh, 96px) 10px 7svh; }
+  .ouverture .titre { font-size: 13vw; }
+  .salles { --pas: 74svh; --trajet: 5vw; }
+  .enseigne h3 { font-size: min(27vw, 96vw / (var(--l) * 0.8)); padding: 0 2vw; }
+  .passage { flex-direction: column; align-items: flex-start; gap: 0 }
+  .ligne { padding: 6px 14px 12px; }
+  .nom-artiste { font-size: min(27vw, 82vw / (var(--l) * 0.8)); }
+  .artiste { margin-top: 6px; }
+  .billet { grid-template-columns: auto 1fr; gap: 14px; padding: 8px 8px 8px; }
+  .aucune { grid-template-columns: 1fr; padding: 26px 20px 20px; }
+  .jour { width: 31vw; aspect-ratio: 0.94; }
+  .jour b { font-size: 16vw; }
+  .jouer svg { width: 13vw; }
+  .ou h3 { font-size: 7.4vw; }
+  .ou p { gap: 2px 12px; margin-top: 8px; line-height: 1.3; }
+  .billet > .bouton { grid-column: 1 / -1; }
+  .equipe ul { grid-template-columns: 1fr 1fr; gap: 34px 10px; align-items: start; }
+  .membre .portrait, .membre:nth-child(n) .portrait { --haut: 62vw; }
+  .membre:nth-child(4n + 2) .portrait, .membre:nth-child(4n + 3) .portrait { --haut: 46vw; }
+  .membre:nth-child(even) { margin-top: 0; }
+
+  /* Barre du haut : le logo et trois traits. Le reste est dans le panneau. */
+  .logo, .traits { position: relative; z-index: 1; }
+  .traits { display: grid; align-content: center; justify-items: center; gap: 6px; width: 48px; height: 48px; }
+  .traits span { width: 28px; height: 3px; border-radius: 1px; background: currentColor; }
+  .anime .traits span { transition: transform 0.4s var(--sortie), opacity 0.2s; }
+  .menu-ouvert .traits :nth-child(1) { transform: translateY(9px) rotate(45deg); }
+  .menu-ouvert .traits :nth-child(2) { opacity: 0; }
+  .menu-ouvert .traits :nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+  .menu-ouvert { overflow: hidden; }
+  .menu-ouvert .logo, .menu-ouvert .traits { color: var(--blanc); }
+  .menu-ouvert .logo.cache { opacity: 1; pointer-events: auto; }
+
+  .panneau {
+    position: fixed; inset: 0; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; pointer-events: auto;
+    padding: calc(var(--marge) + 70px) calc(var(--marge) + 6px) max(calc(var(--marge) + 8px), env(safe-area-inset-bottom));
+    background: var(--rouge); color: var(--blanc);
+    clip-path: inset(0 0 100%); visibility: hidden;
+  }
+  .menu-ouvert .panneau { clip-path: inset(0); visibility: visible; }
+  .anime .panneau { transition: clip-path 0.55s var(--sortie), visibility 0s 0.55s; }
+  .anime.menu-ouvert .panneau { transition-delay: 0s; }
+  .panneau .bulle { background: none; box-shadow: none; color: inherit; padding: 0; }
+  .panneau .menu { flex: 1; flex-direction: column; gap: 4px; }
+  .panneau .menu a {
+    flex: 1 0 44px; height: auto; max-height: 92px; place-items: center start; padding: 0 12px;
+    border-radius: var(--rayon-petit); font: 900 min(11vw, 6.4svh)/1 "Unbounded Variable", sans-serif; letter-spacing: -0.05em;
+  }
+  .panneau .menu a[href="#booking"] { margin-top: 6px; background: var(--blanc); color: var(--nuit); }
+  .panneau .sites { flex: none; min-height: 44px; margin: 0 0 8px; border-radius: var(--rayon-petit); background: rgb(11 16 64 / 0.3); }
+  .panneau .langues { gap: 8px; }
+  .panneau .langues button { flex: 1; height: 50px; font-size: 16px; border-radius: var(--rayon-petit); background: rgb(11 16 64 / 0.3); }
+  .panneau .langues button[aria-pressed="true"] { background: var(--nuit); }
+}
+/* Écran trop bas : les boîtes ne se superposent plus, rien n'est coupé. */
+@media (max-width: 760px) and (max-height: 540px) {
+  .nom-1 { width: 76vw; }
+}
+@media (max-width: 760px) and (max-height: 566px) {
+  .panneau .menu { display: grid; grid-template-columns: 1fr 1fr; }
+  .panneau .menu a { font-size: min(6vw, 9svh); }
+}
+@media (max-height: 540px), (max-width: 760px) and (max-height: 620px) {
+  .annee { position: relative; top: 0; height: 620px; }
+  .annee:not(:last-child) { margin-bottom: var(--marge); }
+}
+
+/* Petits téléphones : le titre de Booking reste sous le logo, même tout en bas. */
+@media (max-width: 760px) and (max-height: 700px) {
+  .booking { gap: 10px; padding-bottom: 16px; }
+  .booking .titre { font-size: 10vw; }
+}

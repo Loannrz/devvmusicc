@@ -20,15 +20,38 @@ export const contenu = {
      ------------------------------------------------------------------------ */
   provisoire: true,
 
-  nom: "DEVV MUSICC",
+  nom: "DEVV",
 
   /* --------------------------------------------------------------------------
      BOOKING
      ------------------------------------------------------------------------ */
   email: "booking@exemple.fr",
 
-  // Le press kit se remplace dans le dossier public/presse (même nom de fichier).
-  pressKit: "/presse/devv-musicc-press-kit.pdf",
+  // Le press kit (logo et photos officielles) se remplace dans public/commun, même nom de fichier.
+  pressKit: "/commun/devv-press-kit.zip",
+
+  /* --------------------------------------------------------------------------
+     COMPARAISON DES SITES
+     true  = chaque site affiche un petit lien pour revenir aux 6 cartes.
+     false = le lien disparaît. À faire quand le site est choisi.
+     ------------------------------------------------------------------------ */
+  comparaison: true,
+
+  /* --------------------------------------------------------------------------
+     SETS et SONS à écouter et à télécharger.
+     titre   : le nom affiché
+     fichier : le fichier déposé dans public/commun/audio
+     duree   : en minutes et secondes
+     exemple : true affiche « Exemple ». Retire-le sur un vrai son.
+     Vérifie que tu as le droit de proposer le morceau en téléchargement.
+     ------------------------------------------------------------------------ */
+  sets: [
+    { titre: { fr: "Set 01, à confirmer", en: "Set 01, TBC" }, fichier: "/commun/audio/set-01.m4a", duree: "1:01", exemple: true },
+  ],
+  sons: [
+    { titre: { fr: "Son 01, à confirmer", en: "Track 01, TBC" }, fichier: "/commun/audio/son-01.m4a", duree: "0:24", exemple: true },
+    { titre: { fr: "Son 02, à confirmer", en: "Track 02, TBC" }, fichier: "/commun/audio/son-02.m4a", duree: "0:24", exemple: true },
+  ],
 
   /* --------------------------------------------------------------------------
      RÉSEAUX
@@ -55,8 +78,8 @@ export const contenu = {
      Ajoute, retire ou déplace des années : le site les range tout seul.
 
      annee   : l'année, en chiffres et sans guillemets
-     grand   : true pour LE plus grand moment (la boîte devient une vidéo
-               plein cadre). À mettre sur une seule année.
+     grand   : true = la vidéo remplit toute la boîte. À mettre sur une seule
+               année, celle du plus grand moment.
      moments : 1 à 3 moments forts. titre = très court, detail = une phrase.
      exemple : true affiche « Exemple ». Retire-le sur une vraie année.
 
@@ -71,16 +94,36 @@ export const contenu = {
     ] },
     { annee: 2021, exemple: true, moments: [
       { titre: { fr: "Moment fort", en: "Highlight" },    detail: { fr: "Club et ville à confirmer", en: "Club and city TBC" } },
-      { titre: { fr: "Rencontre", en: "Encounter" },      detail: { fr: "Artiste à confirmer", en: "Artist TBC" } },
+      { titre: { fr: "Rencontre", en: "Meeting" },      detail: { fr: "Artiste à confirmer", en: "Artist TBC" } },
     ] },
-    { annee: 2024, grand: true, exemple: true, moments: [
-      { titre: { fr: "Le plus grand moment", en: "The biggest night" }, detail: { fr: "Club à confirmer", en: "Club TBC" } },
-    ] },
-    { annee: 2026, exemple: true, moments: [
+    { annee: 2025, exemple: true, moments: [
       { titre: { fr: "Moment fort", en: "Highlight" },    detail: { fr: "Club et ville à confirmer", en: "Club and city TBC" } },
-      { titre: { fr: "Moment fort", en: "Highlight" },    detail: { fr: "Club et ville à confirmer", en: "Club and city TBC" } },
-      { titre: { fr: "Et maintenant ?", en: "What’s next?" }, detail: { fr: "La suite s’écrit avec toi", en: "The next one is yours" } },
+      { titre: { fr: "Rencontre", en: "Meeting" },      detail: { fr: "Artiste à confirmer", en: "Artist TBC" } },
     ] },
+    { annee: 2026, grand: true, exemple: true, moments: [
+      { titre: { fr: "Moment fort", en: "Highlight" },    detail: { fr: "Club et ville à confirmer", en: "Club and city TBC" } },
+    ] },
+  ],
+
+  /* --------------------------------------------------------------------------
+     CLUBS : là où DEVV a joué. Les noms défilent en géant, dans cet ordre.
+
+     nom     : le nom du club
+     ville   : la ville, ou "" pour ne rien mettre
+     exemple : true affiche « Exemple ». Retire-le sur un vrai club.
+
+     La photo d'un club porte son nom en minuscules, sans accent, avec des
+     tirets à la place des espaces, dans public/media/clubs :
+       Casita  -> casita.jpg
+       Club 03 -> club-03.jpg
+     Sans photo, le logo prend la place : rien ne casse.
+     ------------------------------------------------------------------------ */
+  clubs: [
+    { nom: "Casita",  ville: { fr: "Ville à confirmer", en: "City TBC" }, exemple: true },
+    { nom: "Dune",    ville: { fr: "Ville à confirmer", en: "City TBC" }, exemple: true },
+    { nom: "Club 03", ville: { fr: "Ville à confirmer", en: "City TBC" }, exemple: true },
+    { nom: "Club 04", ville: { fr: "Ville à confirmer", en: "City TBC" }, exemple: true },
+    { nom: "Club 05", ville: { fr: "Ville à confirmer", en: "City TBC" }, exemple: true },
   ],
 
   /* --------------------------------------------------------------------------
@@ -101,8 +144,8 @@ export const contenu = {
      ------------------------------------------------------------------------ */
   dates: [
     // À venir
-    { jour: "2027-02-06", ville: "Paris",     lieu: { fr: "Lieu à confirmer", en: "Venue TBC" }, billetterie: "https://example.com/", exemple: true },
-    { jour: "2027-02-20", ville: "Bruxelles", lieu: { fr: "Lieu à confirmer", en: "Venue TBC" }, billetterie: "", exemple: true },
+    { jour: "2027-02-06", ville: "Ville à confirmer", lieu: "Casita", billetterie: "https://example.com/", exemple: true },
+    { jour: "2027-02-20", ville: "Ville à confirmer", lieu: "Dune",   billetterie: "", exemple: true },
     { jour: "2027-03-13", ville: "Lyon",      lieu: { fr: "Lieu à confirmer", en: "Venue TBC" }, billetterie: "", exemple: true },
     { jour: "2027-04-17", ville: "Barcelone", lieu: { fr: "Lieu à confirmer", en: "Venue TBC" }, billetterie: "", exemple: true },
 
@@ -131,23 +174,51 @@ export const contenu = {
      Ajoute une ligne seulement si le nom change en anglais.
      ------------------------------------------------------------------------ */
   villesEnAnglais: {
+    "Ville à confirmer": "City TBC",
     "Bruxelles": "Brussels",
     "Genève": "Geneva",
     "Barcelone": "Barcelona",
   },
 
   /* --------------------------------------------------------------------------
-     TALENT : les artistes avec qui DEVV a joué.
+     ARTISTES : les artistes avec qui DEVV a joué, dans l'ordre d'affichage.
+
+     nom      : le nom de l'artiste. C'est la seule information obligatoire.
      relation : "b2b", "affiche" (même affiche) ou "ouverture" (première partie)
-     lien     : page de l'artiste, ou "" pour ne rien mettre
+     ville    : où c'était
+     lien     : page de l'artiste
+     exemple  : true affiche « Exemple ». Retire-le sur un vrai artiste.
+
+     Tant que tu ne connais pas la relation, la ville ou le lien, ne les écris
+     pas : le site montre seulement le nom.
      ------------------------------------------------------------------------ */
   talent: [
-    { nom: { fr: "Artiste 01", en: "Artist 01" }, relation: "b2b",       ville: "Paris",     lien: "", exemple: true },
-    { nom: { fr: "Artiste 02", en: "Artist 02" }, relation: "affiche",   ville: "Marseille", lien: "", exemple: true },
+    { nom: "Viga",    exemple: true },
+    { nom: "Acurlaz", exemple: true },
     { nom: { fr: "Artiste 03", en: "Artist 03" }, relation: "ouverture", ville: "Bruxelles", lien: "", exemple: true },
     { nom: { fr: "Artiste 04", en: "Artist 04" }, relation: "affiche",   ville: "Lyon",      lien: "", exemple: true },
     { nom: { fr: "Artiste 05", en: "Artist 05" }, relation: "b2b",       ville: "Genève",    lien: "", exemple: true },
     { nom: { fr: "Artiste 06", en: "Artist 06" }, relation: "ouverture", ville: "Barcelone", lien: "", exemple: true },
+  ],
+
+  /* --------------------------------------------------------------------------
+     ÉQUIPE : les personnes autour de DEVV.
+
+     nom     : prénom et nom
+     role    : le rôle, en français et en anglais
+     exemple : true affiche « Exemple ». Retire-le sur une vraie personne.
+
+     La photo porte le rôle en français, en minuscules, sans accent, avec des
+     tirets à la place des espaces, dans public/media/equipe :
+       Manager        -> manager.jpg
+       Photo et vidéo -> photo-et-video.jpg
+     Sans photo, le site dessine la première lettre du rôle.
+     ------------------------------------------------------------------------ */
+  equipe: [
+    { nom: { fr: "Nom à confirmer", en: "Name TBC" }, role: { fr: "Manager", en: "Manager" }, exemple: true },
+    { nom: { fr: "Nom à confirmer", en: "Name TBC" }, role: { fr: "Booking", en: "Booking" }, exemple: true },
+    { nom: { fr: "Nom à confirmer", en: "Name TBC" }, role: { fr: "Photo et vidéo", en: "Photo and video" }, exemple: true },
+    { nom: { fr: "Nom à confirmer", en: "Name TBC" }, role: { fr: "Direction artistique", en: "Art direction" }, exemple: true },
   ],
 
   /* --------------------------------------------------------------------------
@@ -156,21 +227,19 @@ export const contenu = {
   textes: {
     fr: {
       entrer: "Entrer",
-      entrerSansSon: "Entrer sans le son",
       menuAnnees: "Années",
       titreAnnees: "Année après année",
-      titreBooking: "On fait la prochaine ensemble ?",
+      titreClubs: "Dans les clubs",
+      titreArtistes: "En bonne compagnie",
+      titreDates: "Prochaines dates",
+      titreEquipe: "L’équipe de DEVV",
+      titreBooking: "On fait la prochaine ensemble ?",
+      menuClubs: "Clubs",
+      menuArtistes: "Artistes",
       menuDates: "Dates",
-      menuVilles: "Villes",
-      menuTalent: "Talent",
-      menuContact: "Contact",
+      menuEquipe: "Équipe",
       booking: "Booking",
       ecrire: "Écrire",
-
-      sonActiver: "Activer le son",
-      sonCouper: "Couper le son",
-      videoPause: "Pause vidéo",
-      videoLecture: "Lire la vidéo",
 
       billets: "Billets",
       billetsAVenir: "Billets à venir",
@@ -183,6 +252,15 @@ export const contenu = {
       relationAffiche: "Même affiche",
       relationOuverture: "Première partie",
 
+      titreSons: "Sets et sons",
+      menuSons: "Sons",
+      ecouter: "Écouter",
+      avancer: "Avancer dans le morceau",
+      pause: "Pause",
+      telecharger: "Télécharger",
+      tousLesSites: "Tous les sites",
+      datesPassees: "Dates passées",
+
       copier: "Copier l’adresse",
       copie: "Adresse copiée",
       copieEchec: "Copie impossible. L’adresse est sélectionnée.",
@@ -190,36 +268,37 @@ export const contenu = {
       reseauAVenir: "Lien à venir",
 
       exemple: "Exemple",
+      chargement: "Chargement",
       introuvable: "Page introuvable",
       retourAccueil: "Retour à l’accueil",
 
       allerAuContenu: "Aller au contenu",
       menu: "Menu principal",
+      menuOuvrir: "Ouvrir le menu",
+      menuFermer: "Fermer le menu",
       langue: "Langue",
       nouvelOnglet: "nouvel onglet",
-      description: "DEVV MUSICC, DJ. Dates, villes, artistes et booking.",
+      description: "DEVV, DJ. Clubs, artistes, dates et booking.",
     },
     en: {
       entrer: "Enter",
-      entrerSansSon: "Enter without sound",
       menuAnnees: "Years",
       titreAnnees: "Year after year",
+      titreClubs: "In the clubs",
+      titreArtistes: "In good company",
+      titreDates: "Upcoming dates",
+      titreEquipe: "The DEVV team",
       titreBooking: "Shall we do the next one together?",
+      menuClubs: "Clubs",
+      menuArtistes: "Artists",
       menuDates: "Dates",
-      menuVilles: "Cities",
-      menuTalent: "Talent",
-      menuContact: "Contact",
+      menuEquipe: "Team",
       booking: "Booking",
       ecrire: "Email",
 
-      sonActiver: "Turn sound on",
-      sonCouper: "Turn sound off",
-      videoPause: "Pause video",
-      videoLecture: "Play video",
-
       billets: "Tickets",
       billetsAVenir: "Tickets soon",
-      aucuneDate: "No upcoming dates.",
+      aucuneDate: "No dates announced yet.",
       aucuneDateLien: "Request a date",
       aucuneVille: "Cities coming soon.",
       aucunTalent: "Artists coming soon.",
@@ -228,6 +307,15 @@ export const contenu = {
       relationAffiche: "Same line-up",
       relationOuverture: "Opening set",
 
+      titreSons: "Sets and tracks",
+      menuSons: "Music",
+      ecouter: "Listen",
+      avancer: "Seek in the track",
+      pause: "Pause",
+      telecharger: "Download",
+      tousLesSites: "All sites",
+      datesPassees: "Past dates",
+
       copier: "Copy email",
       copie: "Email copied",
       copieEchec: "Copy failed. Email address selected.",
@@ -235,14 +323,17 @@ export const contenu = {
       reseauAVenir: "Link coming soon",
 
       exemple: "Example",
+      chargement: "Loading",
       introuvable: "Page not found",
       retourAccueil: "Back to home",
 
       allerAuContenu: "Skip to content",
       menu: "Main menu",
+      menuOuvrir: "Open menu",
+      menuFermer: "Close menu",
       langue: "Language",
       nouvelOnglet: "new tab",
-      description: "DEVV MUSICC, DJ. Dates, cities, artists and booking.",
+      description: "DEVV, DJ. Clubs, artists, dates and booking.",
     },
   },
 };

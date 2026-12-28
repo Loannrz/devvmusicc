@@ -1,0 +1,98 @@
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --encre: #15181c;
+  --mur: #c3c8ce;
+  --marge: clamp(18px, 3.2vw, 56px);
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; background: var(--mur); -webkit-text-size-adjust: 100%; }
+body {
+  height: 100svh; overflow: hidden; position: relative;
+  color: var(--encre); font: 500 16px/1.35 "Hanken Grotesk", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, a { font: inherit; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+button { background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+
+/* En-tête */
+.tete {
+  position: absolute; inset: 0 0 auto; z-index: 3; pointer-events: none;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: calc(clamp(16px, 2.6svh, 28px) + env(safe-area-inset-top)) var(--marge) 0;
+  transition: opacity .3s;
+}
+h1 { display: flex; align-items: center; gap: 22px; font: 500 17px/1.2 "Hanken Grotesk", system-ui, sans-serif; min-height: 44px; }
+h1 span { text-wrap: balance; }
+h1 img { display: block; width: auto; height: 23px; }
+.langues { display: flex; margin-right: -12px; pointer-events: auto; }
+.langues button { min-width: 44px; height: 44px; font-weight: 500; opacity: .8; }
+.langues button:hover { opacity: 1; }
+.langues button[aria-pressed="true"] { opacity: 1; font-weight: 750; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+
+/* La pièce */
+.piste { height: 100%; overflow: hidden; }
+.rail { height: 100%; }
+.scene { position: relative; width: 100%; height: 100%; overflow: hidden; background: linear-gradient(#c9ced4 0 72%, #d6dade 86%, #cfd3d8); }
+.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+.webgl .scene canvas { display: block; }
+
+/* Les feuilles suivent exactement les affiches dessinées. Sans WebGL, ce sont elles qu'on voit. */
+.feuilles { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.feuille { position: absolute; left: 50%; top: 50%; transform-origin: 50% 0; backface-visibility: visible; }
+.feuille.vise { outline: 4px solid var(--encre); outline-offset: 8px; }
+.feuille img { display: block; width: 100%; height: 100%; object-fit: cover; border: 10px solid #f1f3f5; box-shadow: 26px 34px 60px rgb(20 26 34 / .32); }
+.feuille img + i { position: absolute; left: 50%; bottom: 100%; width: 2px; height: 44px; background: linear-gradient(#6d747c00, #6d747c); }
+.webgl .feuille > * { display: none; }
+
+/* Les six liens : une zone à plat par affiche, avec sa légende. */
+.cartes { position: absolute; inset: 0; list-style: none; }
+.carte { position: absolute; top: 0; bottom: 0; outline: 0; cursor: pointer; touch-action: none; }
+.legende { position: absolute; left: 0; right: 0; top: var(--legende); will-change: transform; }
+.numero, .nom { display: block; white-space: nowrap; }
+.numero { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.numero .sur { display: none; }
+.nom { font-size: clamp(16px, 1.45vw, 25px); font-weight: 600; letter-spacing: -.01em; line-height: 1.1; margin-top: 3px; transform-origin: 0 0; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.phrase { display: block; text-wrap: balance; max-width: 25em; font-size: clamp(16px, 1.25vw, 20px); line-height: 1.35; opacity: 0; transition: opacity .15s; position: absolute; top: calc(24px + clamp(16px, 1.45vw, 25px) * var(--grand) * 1.1 + 12px); width: 100%; }
+.active .nom { transform: scale(var(--grand)); }
+.active .phrase { opacity: 1; transition: opacity .35s .12s; }
+.reperes { display: none; }
+
+/* Téléphone et tablette debout : on fait glisser */
+.defile .piste { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.defile .piste::-webkit-scrollbar { display: none; }
+.defile .rail { width: 600%; display: flex; position: relative; }
+.defile .scene { position: sticky; left: 0; width: calc(100% / 6); flex: none; }
+.arret { display: none; }
+.defile .arret { display: block; position: absolute; top: 0; width: calc(100% / 6); height: 100%; scroll-snap-align: start; scroll-snap-stop: always; pointer-events: none; }
+.defile .carte { touch-action: manipulation; }
+.defile .legende { left: var(--retrait); right: var(--retrait); }
+.defile .numero { font-size: 17px; }
+.defile .numero .sur { display: inline; }
+.defile .nom, .defile .active .nom { font-size: clamp(40px, 11vw, 76px); font-weight: 650; letter-spacing: -.03em; transform: none; line-height: 1; margin-top: 4px; }
+.defile .phrase { position: static; font-size: clamp(17px, 2.6vw, 23px); margin-top: 8px; opacity: 1; transition: none; }
+.defile .reperes { display: flex; position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(6px + env(safe-area-inset-bottom)); padding-inline: calc(var(--retrait) - 4px); transition: opacity .3s; }
+.reperes button { flex: 1; height: 44px; padding: 0 4px; }
+.reperes button::before { content: ""; display: block; height: 3px; background: currentColor; opacity: .28; transition: opacity .3s; }
+.reperes button[aria-current="true"]::before { opacity: 1; }
+
+/* Une affiche s'ouvre : tout le reste s'efface */
+.ouvre .tete, .ouvre .reperes, .ouvre .cartes { opacity: 0; pointer-events: none; }
+.ouvre .piste { overflow: hidden; }
+.cartes { transition: opacity .22s; }
+
+.sans-js { position: absolute; inset: auto var(--marge) 40%; font-size: 20px; }
+
+@media (max-width: 520px) { h1 { gap: 14px; font-size: 15px; } h1 img { height: 18px; } }
+/* Téléphone couché : la phrase tient sur une ligne et ne sort jamais à droite. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .phrase { font-size: 15px; width: max-content; max-width: none; transform: translateX(min(0px, calc(var(--place) - 100%))); top: calc(20px + clamp(16px, 1.45vw, 25px) * var(--grand) * 1.1 + 4px); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }

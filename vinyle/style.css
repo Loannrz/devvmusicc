@@ -1,0 +1,378 @@
+@import "../src/attente.css";
+@font-face {
+  font-family: "Brico"; font-display: swap; font-weight: 200 800; font-stretch: 75% 100%;
+  src: url("../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2") format("woff2");
+}
+/* Le même fichier, bloqué au plus serré, pour les pochettes dessinées. */
+@font-face {
+  font-family: "BricoEtroit"; font-display: swap; font-weight: 200 800; font-stretch: 75%;
+  src: url("../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2") format("woff2");
+}
+
+:root {
+  --nuit: #06281f; --bouteille: #0b4a36; --emeraude: #0f9d62; --cobalt: #2243d6; --papier: #dcded8; --acide: #e4f222;
+  --marge: clamp(16px, 2.8vw, 44px);
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--bouteille); color: var(--papier); font: 500 1rem/1.4 "Brico", system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+body { overflow-x: clip; }
+a, button { color: inherit; font: inherit; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--acide); outline-offset: 3px; }
+.avance:focus-visible { outline-offset: -7px; } /* reste sous le titre du son */
+[hidden] { display: none !important; }
+
+#scene { position: fixed; inset: 0; width: 100%; height: 100svh; display: block; touch-action: pan-y; }
+#scene, #courbe { opacity: 0; transition: opacity .5s; }
+.prete #scene, .prete #courbe { opacity: 1; }
+#noms { position: fixed; inset: 0; width: 100%; height: 100svh; pointer-events: none; }
+#noms text { font-family: "Brico"; font-weight: 800; font-stretch: 75%; letter-spacing: -.02em; fill: var(--papier); }
+#courbe { position: fixed; inset: 0; width: 100%; height: 100svh; pointer-events: none; overflow: visible; }
+#courbe text { font-family: "Brico"; font-weight: 800; font-stretch: 75%; letter-spacing: -.005em; fill: var(--papier); }
+
+.evitement { position: fixed; z-index: 9; top: 8px; left: 8px; padding: 12px 18px; background: var(--acide); color: var(--nuit); translate: 0 -200%; }
+.evitement:focus { translate: none; }
+
+header { position: fixed; z-index: 5; top: 0; left: 0; right: 0; padding: 10px var(--marge); display: flex; justify-content: space-between; pointer-events: none; }
+/* Petites étiquettes sombres : lisibles quel que soit l'objet qui passe derrière. */
+header > * { pointer-events: auto; background: linear-gradient(var(--nuit), var(--nuit)) center / 100% 30px no-repeat; }
+[data-role="hub"] { min-height: 44px; padding: 0 12px; display: flex; align-items: center; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
+[data-role="hub"]:hover { text-decoration-thickness: 3px; }
+.langues { display: flex; margin-left: auto; }
+.minilecteur:not([hidden]) + .langues { margin-left: 0; }
+.langues button { min-width: 44px; min-height: 44px; font-weight: 400; opacity: .75; }
+.langues button[aria-pressed="true"] { font-weight: 800; opacity: 1; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .35em; }
+/* L'accès au booking quand les tranches sont rangées ou repliées, et les trois traits du téléphone. */
+.versbooking { --fond: var(--acide); order: 1; min-height: 44px; margin-left: 8px; padding: 0 12px; display: none; align-items: center; font-weight: 700; color: var(--acide); }
+.versbooking:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .3em; }
+.range .versbooking { display: flex; }
+.menu { order: 2; display: none; flex: 0 0 44px; height: 44px; place-items: center; }
+.menu i { width: 20px; height: 14px; background: linear-gradient(currentColor 0 0) 0 0 / 100% 2px no-repeat, linear-gradient(currentColor 0 0) 0 50% / 100% 2px no-repeat, linear-gradient(currentColor 0 0) 0 100% / 100% 2px no-repeat; }
+.ouvert .menu i { width: 18px; height: 18px; clip-path: polygon(8% 0, 50% 42%, 92% 0, 100% 8%, 58% 50%, 100% 92%, 92% 100%, 50% 58%, 8% 100%, 0 92%, 42% 50%, 0 8%); background: currentColor; }
+
+/* Les tranches : des disques à plat, empilés. Celle du dessus est l'adresse de booking. */
+.tranches { position: fixed; z-index: 4; left: var(--marge); bottom: 30px; width: 232px; }
+.tranches::after { content: ""; position: absolute; z-index: -1; inset: 40% -14px -9px -10px; background: rgb(0 14 9 / .7); filter: blur(13px); }
+.tranches ol { list-style: none; padding: 0; }
+.tranche {
+  --fond: var(--papier); --encre: var(--nuit);
+  position: relative; display: flex; justify-content: space-between; align-items: center; width: 100%; height: 44px; padding: 0 13px;
+  background: linear-gradient(rgb(255 255 255 / .22) 1px, transparent 2px, transparent 90%, rgb(0 0 0 / .22)), var(--fond); color: var(--encre);
+  font-stretch: 75%; font-weight: 700; font-size: 1.12rem; line-height: 1; translate: var(--x, 0) 0;
+  box-shadow: 0 1px 0 rgb(0 10 7 / .75); transition: translate .45s cubic-bezier(.2, 1.4, .4, 1);
+}
+.tranche small { font-size: .78rem; font-weight: 500; font-stretch: 100%; }
+li:nth-child(1) .tranche { --fond: var(--cobalt); --encre: #fff; --x: 5px; }
+li:nth-child(2) .tranche { --fond: #0c7a4e; --encre: #fff; --x: -3px; }
+li:nth-child(3) .tranche { --x: 2px; }
+li:nth-child(4) .tranche { --fond: var(--nuit); --encre: var(--papier); --x: -5px; }
+li:nth-child(5) .tranche { --fond: #1a35ad; --encre: #fff; --x: 4px; }
+li:nth-child(6) .tranche { --fond: #b9beb6; --x: -1px; }
+.tranche.or { --fond: var(--acide); --x: -4px; }
+.tranche:hover, .tranche:focus-visible, .tranche[aria-current="true"] { translate: 22px 0; }
+.tranche:active { translate: 14px 0; transition-duration: .1s; }
+
+/* Une liste passe à leur hauteur : elles se rangent contre le bord, le survol ou le clavier les ressort. */
+@media (min-aspect-ratio: 85/100) and (min-width: 1181px) and (min-height: 641px) {
+  .tranches { transition: translate .6s cubic-bezier(.3, 1.1, .4, 1); }
+  .range .tranches::before { content: ""; position: absolute; inset: 0 -14px 0 calc(-1 * var(--marge)); } /* le pointeur reste dessus pendant le trajet */
+  .range .tranches:not(:hover, .sorties, :has(:focus-visible)) { translate: calc(-100% - var(--marge) + 24px) 0; }
+  .range .tranches:not(:hover, .sorties, :has(:focus-visible)) [aria-current="true"] { translate: 8px 0; }
+  .range .tranches:not(:hover, .sorties, :has(:focus-visible)) :is(span, small) { opacity: 0; }
+}
+
+.annonce { position: fixed; z-index: 6; left: calc(var(--marge) + 270px); bottom: 34px; background: var(--acide); color: var(--nuit); font-weight: 700; padding: 10px 14px; visibility: hidden; }
+.annonce.vue { visibility: visible; }
+
+.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+main { position: relative; pointer-events: none; overflow-x: clip; }
+main a, main button, input { pointer-events: auto; }
+main > section { position: relative; outline: none; }
+#accueil { min-height: 100svh; padding: 84px var(--marge) 0; }
+h1 { font-size: 2.1rem; font-weight: 800; font-stretch: 75%; line-height: 1; letter-spacing: -.01em; }
+.consigne { font-size: 1.05rem; margin-top: 8px; max-width: 12rem; }
+.prochaine { display: block; width: max-content; max-width: 232px; margin-top: 26px; padding-top: 10px; border-top: 1px solid rgb(220 222 216 / .35); line-height: 1.25; }
+.prochaine > * { display: block; }
+.prochaine strong { font-size: 1.5rem; font-weight: 800; font-stretch: 75%; line-height: 1.1; }
+.prochaine .exemple { font-size: .85rem; margin-left: 0; }
+.prochaine:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
+h2 { font-size: clamp(2.6rem, min(6.4vw, 10.8svh), 6.6rem); font-weight: 800; font-stretch: 75%; line-height: .84; letter-spacing: -.02em; text-wrap: balance; }
+h3, dt, dd { font-weight: inherit; margin: 0; }
+ol, ul { list-style: none; padding: 0; }
+.exemple { display: inline-block; font-size: .95rem; font-weight: 500; font-stretch: 100%; letter-spacing: 0; line-height: 1.2; vertical-align: middle; border-bottom: 1px solid; margin-left: .5em; }
+h2 .exemple { vertical-align: .5em; }
+
+/* Une section tient l'écran pendant que la caméra travaille. */
+.tenue { height: calc(100svh * (1 + var(--tenue))); }
+.cadre { position: sticky; top: 0; height: 100svh; padding: 84px var(--marge) 0; }
+/* Un bloc imprimé sur un objet : main.js le colle en perspective, image par image. */
+.colle { position: fixed; top: 0; left: 0; transform-origin: 0 0; opacity: 0; backface-visibility: hidden; }
+
+/* Années : la page intérieure de la double pochette, 600 par 384 */
+#annees h2 { position: absolute; top: 84px; left: var(--marge); width: 270px; }
+.annee { width: 600px; height: 384px; padding: 22px 28px; color: var(--encre); display: flex; flex-direction: column; justify-content: space-between; }
+.annee h3 { font-size: 218px; font-weight: 800; font-stretch: 75%; line-height: .74; letter-spacing: -.045em; margin-left: -6px; display: flex; align-items: start; justify-content: space-between; }
+.annee .exemple { font-size: 20px; }
+.annee ul { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.annee li { border-top: 3px solid; padding-top: 10px; line-height: 1.18; font-size: 23px; }
+.annee strong { display: block; font-size: 31px; font-weight: 800; font-stretch: 75%; line-height: 1; margin-bottom: 5px; }
+.annee.grande li { grid-column: 1 / -1; }
+
+/* Clubs : le titre et les villes sont imprimés à plat sur le papier */
+.surpapier { width: 900px; height: 300px; display: flex; align-items: end; }
+.surpapier h2 { font-size: 190px; line-height: .8; }
+.surpapier .exemple { font-size: 26px; font-weight: 700; color: #000; }
+.club { width: 400px; height: 90px; color: #03140f; font-size: 40px; font-weight: 800; font-stretch: 75%; line-height: 1; }
+
+/* Artistes */
+#artistes h2 { width: min(26rem, 32vw); text-wrap: wrap; }
+.fiches { position: absolute; right: var(--marge); bottom: 34px; text-align: right; }
+.fiches article { position: absolute; right: 0; bottom: 0; width: max-content; opacity: 0; visibility: hidden; }
+.fiches article.la { opacity: 1; visibility: visible; }
+.fiches p span { display: block; font-size: clamp(1.3rem, 2.3vw, 2.1rem); font-weight: 800; font-stretch: 75%; line-height: 1.02; }
+.fiches p span + span { font-weight: 500; }
+.fiches a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; text-underline-offset: .2em; }
+
+/* Dates */
+.lien { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; }
+.lien:hover { text-decoration-thickness: 4px; }
+.avenir { margin-top: 26px; width: min(430px, 40vw); }
+.avenir li { display: grid; grid-template-columns: 1fr auto; column-gap: 18px; align-items: center; padding: 7px 0 7px 0; border-top: 1px solid rgb(220 222 216 / .35); transition: padding .4s cubic-bezier(.2, 1.2, .4, 1); min-height: 62px; }
+.avenir time { font-weight: 800; font-stretch: 75%; font-size: 1.5rem; line-height: 1; }
+.avenir .lieu { grid-row: 2; line-height: 1.2; }
+.avenir .lien, .avenir .a-venir { grid-area: 1 / 2 / 3; }
+.avenir li.la { padding-left: 16px; box-shadow: inset 5px 0 var(--acide); }
+/* une ombre douce sous les listes : lisibles même quand un reflet du disque passe derrière */
+.avenir, .passees ol { position: relative; }
+.avenir::before, .passees ol::before { content: ""; position: absolute; z-index: -1; inset: -56px -34px -30px -60px; background: rgb(0 10 7 / .66); filter: blur(26px); }
+.pistes::before { content: ""; position: absolute; z-index: -1; inset: -120px -70px -20px -60px; background: rgb(0 10 7 / .62); filter: blur(30px); }
+.pistes { position: relative; } #sons .cadre { isolation: isolate; }
+.passees { position: relative; isolation: isolate; padding: 0 var(--marge) 22svh; }
+.passees h3 { font-size: 2.1rem; font-weight: 800; font-stretch: 75%; line-height: 1; margin-bottom: 14px; }
+.passees li { display: flex; gap: 14px; padding: 7px 0; border-top: 1px solid rgb(220 222 216 / .3); }
+.passees ol { width: min(430px, 40vw); }
+.passees time { flex: 0 0 9.4em; }
+
+/* Sons */
+.pistes { margin-top: 26px; width: min(400px, 36vw); }
+.pistes li { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; border-top: 1px solid rgb(220 222 216 / .35); }
+/* la barre d'avance : un trait qui se remplit, une poignée comme le diamant */
+.avance { appearance: none; flex: 0 0 100%; min-width: 0; height: 44px; margin: -14px 0 0; background: linear-gradient(var(--acide), var(--acide)) 0 50% / calc(var(--part, 0) * 100%) 4px no-repeat, linear-gradient(rgb(220 222 216 / .35), rgb(220 222 216 / .35)) 0 50% / 100% 4px no-repeat; cursor: pointer; touch-action: pan-y; }
+.avance::-webkit-slider-runnable-track { height: 44px; background: none; }
+.avance::-webkit-slider-thumb { appearance: none; width: 12px; height: 24px; margin-top: 10px; background: var(--acide); }
+.avance::-moz-range-track { background: none; }
+.avance::-moz-range-thumb { width: 12px; height: 24px; border: 0; border-radius: 0; background: var(--acide); }
+.jouer { flex: 1; min-height: 68px; display: flex; align-items: center; gap: 14px; text-align: left; line-height: 1.1; }
+.jouer strong { flex: 1; font-size: 1.35rem; font-weight: 800; font-stretch: 75%; }
+.jouer i { flex: 0 0 44px; height: 44px; background: var(--papier); border-radius: 50%; display: grid; place-items: center; transition: background .2s; }
+.jouer i::before { content: ""; width: 15px; height: 17px; background: var(--nuit); clip-path: polygon(8% 0, 100% 50%, 8% 100%); }
+.jouer:hover i, .jouer[aria-pressed="true"] i { background: var(--acide); }
+.jouer[aria-pressed="true"] i::before { clip-path: polygon(0 0, 36% 0, 36% 100%, 64% 100%, 64% 0, 100% 0, 100% 100%, 0 100%); }
+.minilecteur { min-height: 44px; margin-left: auto; margin-right: 8px; padding: 0 12px; font-weight: 800; text-decoration: underline; text-decoration-color: var(--acide); text-decoration-thickness: 4px; text-underline-offset: .3em; }
+
+/* Équipe : le verso d'une pochette, 1000 par 1000 */
+.credits { --p: 1px; width: calc(1000 * var(--p)); height: calc(1000 * var(--p)); padding: calc(62 * var(--p)) calc(64 * var(--p)); color: var(--nuit); display: flex; flex-direction: column; justify-content: space-between; }
+.credits h2 { font-size: calc(128 * var(--p)); }
+.credits .exemple { font-size: calc(24 * var(--p)); }
+.credits dl { margin-top: calc(84 * var(--p)); }
+.credits dl > div { display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: calc(27 * var(--p)) 0; border-top: 2px solid; font-size: calc(38 * var(--p)); line-height: 1.1; }
+.credits dt { font-weight: 800; font-stretch: 75%; font-size: calc(46 * var(--p)); }
+.credits dd { display: flex; align-items: center; gap: calc(16 * var(--p)); }
+.credits dd img { width: calc(64 * var(--p)); height: calc(64 * var(--p)); object-fit: cover; }
+.credits > p { font-size: calc(27 * var(--p)); }
+
+/* Booking : pleine étiquette jaune */
+#booking { color: var(--nuit); }
+#booking .cadre { display: flex; flex-direction: column; }
+.adresse { display: block; min-height: 44px; text-align: left; font-weight: 800; font-stretch: 75%; line-height: .9; letter-spacing: -.035em; white-space: nowrap; margin-top: 1svh; }
+.adresse:hover .mail, .adresse:focus-visible .mail { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .08em; }
+.jaune .tranche.or { --fond: var(--nuit); --encre: var(--acide); }
+.jaune :focus-visible { outline-color: var(--cobalt); }
+.suite { position: absolute; right: var(--marge); bottom: 34px; width: min(520px, 46vw); }
+.reseaux { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 14px; }
+.reseaux li { min-height: 44px; display: flex; align-items: center; font-weight: 700; }
+.reseaux small { font-weight: 500; font-size: .85rem; }
+#dates .cadre { isolation: isolate; }
+.copie { display: flex; width: max-content; }
+.fort { font-size: 1.6rem; font-weight: 800; font-stretch: 75%; }
+
+.rideau { position: fixed; inset: 0; z-index: 8; clip-path: inset(100%); }
+
+@media (max-aspect-ratio: 85/100) {
+  .annonce { left: var(--marge); bottom: 24px; }
+  #accueil, .cadre { padding-top: 62px; }
+  .consigne { display: none; }
+  .prochaine { position: absolute; bottom: 22px; left: var(--marge); right: var(--marge); width: auto; max-width: none; margin: 0; }
+  h2, #annees h2 { font-size: min(6.4svh, 14vw); }
+  #annees h2 { top: 62px; width: 74vw; }
+  #artistes h2 { width: auto; }
+  .fiches { bottom: 26px; }
+  .avenir, .pistes, .passees ol { width: auto; }
+  .avenir { margin-top: 14px; }
+  .passees { padding-bottom: 24svh; }
+  /* la platine en haut, la liste dessous sur un fond uni */
+  #sons .cadre { display: flex; flex-direction: column; }
+  #sons h2, .pistes { margin: 0 calc(-1 * var(--marge)); padding: 0 var(--marge); background: var(--nuit); }
+  #sons h2 { margin-top: auto; padding-top: 18px; }
+  .pistes { padding-block: 8px calc(12px + env(safe-area-inset-bottom)); }
+  .pistes li:first-child { border-top: 0; }
+  .pistes::before, .passees ol::before { display: none; }
+  .passees h3, .passees ol { margin: 0 calc(-1 * var(--marge)); padding: 0 var(--marge); background: var(--nuit); } /* fond uni, la platine passe derrière */
+  .passees h3 { padding-block: 22px 14px; }
+  .passees ol { padding-bottom: 14px; }
+  .suite { left: var(--marge); width: auto; bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .reseaux { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; }
+  .reseaux li { line-height: 1.15; }
+  .reseaux small { display: block; }
+  .credits h2 { font-size: calc(128 * var(--p)); }
+}
+/* Téléphone, debout ou couché : les tranches attendent derrière les trois traits, puis remplissent l'écran. */
+@media (max-aspect-ratio: 85/100), (max-height: 519px) {
+  header { z-index: 7; }
+  .menu { display: grid; }
+  .versbooking { display: flex; margin-left: auto; }
+  .minilecteur:not([hidden]) ~ .versbooking { margin-left: 0; }
+  .langues, .ouvert :is(.versbooking, [data-role="hub"], .minilecteur) { display: none; }
+  .ouvert .langues { display: flex; margin: 0 auto 0 0; }
+  .tranches { inset: 0; width: auto; height: 100svh; padding: 60px 0 env(safe-area-inset-bottom); display: flex; flex-direction: column; background: var(--nuit); overflow: hidden; touch-action: none; visibility: hidden; opacity: 0; transition: opacity .2s .25s, visibility 0s .45s; }
+  .ouvert .tranches { visibility: visible; opacity: 1; transition: opacity .12s; }
+  .tranches::after { display: none; }
+  .tranches ol { flex: 6 1 0; display: grid; grid-auto-rows: 1fr; }
+  .or { flex: 1 1 0; }
+  .tranche { height: 100%; padding: 0 var(--marge); font-size: clamp(1.6rem, 6svh, 4rem); font-weight: 800; }
+  .tranche small { font-size: 1rem; }
+  /* elles arrivent une à une, comme des disques qu'on repose sur la pile */
+  .tranche, .tranche:hover, .tranche:focus-visible, .tranche[aria-current="true"] { translate: -103% 0; transition: translate .22s ease-in; }
+  .ouvert .tranche { translate: 0 0; transition: translate .5s cubic-bezier(.2, 1.1, .4, 1) calc(var(--n, 0) * 35ms); }
+  .tranche:focus-visible { outline-offset: -6px; }
+  li:nth-child(1) { --n: 1; } li:nth-child(2) { --n: 2; } li:nth-child(3) { --n: 3; } li:nth-child(4) { --n: 4; } li:nth-child(5) { --n: 5; } li:nth-child(6) { --n: 6; }
+  .tranche[aria-current="true"] span { text-decoration: underline; text-decoration-thickness: .09em; text-underline-offset: .16em; }
+  .or:focus-visible, li:nth-child(3) :focus-visible, li:nth-child(6) :focus-visible { outline-color: var(--cobalt); }
+}
+@media (min-aspect-ratio: 85/100) and (max-height: 519px) {
+  .tranches ol { grid-template-columns: 1fr 1fr; flex-grow: 3; }
+}
+@media (max-width: 359px) {
+  .pistes li { gap: 0 10px; }
+  header > :is([data-role="hub"], .minilecteur, .versbooking) { margin-inline: 0; padding-inline: 5px; white-space: nowrap; }
+  .versbooking { margin-left: auto; }
+  .minilecteur:not([hidden]) { margin-left: auto; }
+  .jouer { gap: 9px; min-height: 60px; }
+  #dates h2 { font-size: 2.1rem; }
+  .avenir { margin-top: 8px; }
+  .avenir li { min-height: 50px; padding-block: 3px; }
+  .avenir time { font-size: 1.3rem; }
+}
+/* écran large mais bas : les dates restent au-dessus du menu */
+@media (min-aspect-ratio: 85/100) and (max-height: 790px) {
+  .avenir { margin-top: 14px; }
+  .avenir li { min-height: 50px; padding-block: 3px; }
+  .avenir time { font-size: 1.3rem; }
+}
+@media (min-aspect-ratio: 85/100) and (max-height: 640px), (min-aspect-ratio: 85/100) and (max-width: 1180px) {
+  .annonce { left: var(--marge); bottom: 60px; }
+  #accueil, .cadre { padding-top: 60px; }
+  #annees h2 { top: 60px; width: auto; }
+  #artistes h2 { width: min-content; }
+  .consigne { max-width: none; margin-top: 4px; }
+  .suite, .fiches { bottom: 66px; }
+}
+/* fenêtre basse ou étroite : les tranches font une barre */
+@media (min-aspect-ratio: 85/100) and (min-height: 520px) and (max-height: 640px), (min-aspect-ratio: 85/100) and (min-height: 520px) and (max-width: 1180px) {
+  .tranches { left: 0; right: 0; bottom: 0; width: auto; display: flex; background: var(--nuit); }
+  .tranches::after { inset: -10px 0 auto; height: 24px; }
+  .tranches ol { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); }
+  .or { flex: 0 0 218px; }
+  .tranche, .tranche:hover, .tranche:focus-visible { translate: none; }
+  li .tranche { justify-content: center; padding: 0 6px; font-size: 1rem; }
+  li .tranche[aria-current="true"] { translate: 0 -6px; box-shadow: 0 6px 0 var(--fond); }
+  .versbooking { display: none !important; }
+}
+@media (min-aspect-ratio: 19/10) and (max-height: 640px), (min-aspect-ratio: 19/10) and (max-width: 1180px) {
+  #annees h2 { width: 25vw; }
+  .consigne { max-width: 12rem; }
+}
+/* téléphone couché : les liens du booking tiennent sous l'adresse */
+@media (min-aspect-ratio: 85/100) and (max-height: 519px) {
+  .suite { left: var(--marge); width: auto; bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 32px; }
+  .reseaux { flex: 1 0 100%; margin-top: 0; gap: 0 14px; justify-content: space-between; }
+  .reseaux small { font-size: .75rem; }
+  #booking .cadre { padding-top: 14px; }
+  #artistes h2 { width: max-content; }
+  #booking h2 { margin-left: 136px; }
+  .sans3d #booking .repli img { object-position: 50% 35%; }
+  /* tout est serré : les petits textes posés sur un objet reçoivent un fond imprimé */
+  .prete .fiches p { padding: 4px 8px; background: var(--nuit); }
+  .prete .club p { width: max-content; padding: 6px 14px; background: var(--papier); }
+  .prete #sons li { background: var(--nuit); }
+}
+
+/* Sans 3D : une image par section, le texte par-dessus, tout en place. */
+.sans3d #scene, .sans3d #courbe, .sans3d #noms, .sans3d .consigne { display: none; }
+.sans3d .repli img { display: block; width: 100%; height: 100svh; object-fit: cover; }
+.sans3d .tenue, .sans3d .cadre { height: auto; }
+.sans3d .cadre { position: relative; }
+.sans3d .colle { position: static; opacity: 1; width: auto; height: auto; }
+/* le texte se pose sur l'image quand elle lui laisse la place */
+.sans3d :is(#accueil, #dates, #sons, #equipe, #booking) .repli { position: absolute; inset: 0 0 auto; z-index: -1; }
+.sans3d :is(#dates, #sons, #booking) .cadre { min-height: 100svh; }
+/* sinon il la suit, à droite des tranches */
+.sans3d :is(#annees, #clubs, #artistes) { padding-bottom: 96px; }
+.sans3d :is(#annees, #clubs, #artistes) > :not(.repli) { margin: 0 var(--marge) 0 calc(var(--marge) + 290px); }
+.sans3d :is(#annees, #clubs, #artistes) .tenue { padding-top: 56px; }
+.sans3d :is(#annees, #clubs, #artistes) .cadre { padding: 0; }
+.sans3d :is(#annees, #artistes) h2, .sans3d .fiches, .sans3d .fiches article { position: static; width: auto; text-align: left; opacity: 1; visibility: visible; }
+.sans3d :is(.club, .fiches) h3.cache { position: static; width: auto; height: auto; clip-path: none; }
+.sans3d :is(.club, .fiches) h3 { font-size: clamp(2.4rem, 5vw, 4.6rem); font-weight: 800; font-stretch: 75%; line-height: 1; }
+.sans3d :is(.club, .fiches article) { padding: 16px 0; border-top: 1px solid rgb(220 222 216 / .35); font-size: 1.2rem; }
+.sans3d .fiches { margin-top: 32px; }
+.sans3d .fiches p span { display: inline; font-size: 1.2rem; }
+.sans3d .surpapier h2 { font-size: clamp(2.6rem, min(6.4vw, 10.8svh), 6.6rem); margin-bottom: 32px; }
+.sans3d #annees .annee { margin-top: 32px; padding: 28px; background: var(--fond); gap: 48px; }
+.photos { display: grid; grid-template-columns: 1.7fr 1fr; gap: 10px; }
+.photos img { display: block; width: 100%; height: 100%; min-height: 0; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 30%; }
+.photos img:first-child { grid-row: 1 / 3; aspect-ratio: auto; }
+.sans3d .annee h3 { font-size: clamp(6rem, 15vw, 13rem); }
+.sans3d .annee ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.sans3d .passees ol::before { display: none; }
+/* les crédits suivent la pochette de l'image, qui remplit l'écran */
+.sans3d #equipe { height: 100svh; }
+.sans3d .credits { --u: max(1vw, 1.6svh); --p: calc(var(--u) * .052); position: absolute; left: calc(50vw - 7.4 * var(--u)); top: calc(50svh - 25.4 * var(--u)); width: calc(1000 * var(--p)); height: calc(1000 * var(--p)); rotate: -1deg; }
+.sans3d .annee .exemple, .sans3d .surpapier .exemple { font-size: .95rem; }
+.sans3d :is(.club, .surpapier .exemple) { color: inherit; }
+@media (max-aspect-ratio: 85/100) {
+  .sans3d .credits { --u: max(1vw, .462svh); --p: calc(var(--u) * .097); left: calc(50vw - 49.5 * var(--u)); top: calc(50svh - 58 * var(--u)); rotate: none; }
+}
+@media (max-aspect-ratio: 85/100), (max-width: 1180px), (max-height: 640px) {
+  .sans3d :is(#annees, #clubs, #artistes) > :not(.repli) { margin-left: var(--marge); }
+}
+@media (prefers-reduced-motion: reduce) { .tranche, .tranches, .ouvert .tranche, .ouvert .tranches, #scene, #courbe, .avenir li { transition: none; } }
+
+/* ---------- Le chargement : un disque géant, le sillon s'allume derrière la tête de lecture ---------- */
+
+/* --angle : de quel côté part la tête, pour sortir juste des bords de l'écran. */
+.attente { --angle: 35deg; --rayon: max(95vw, 95svh); --place: calc((var(--part, 0) * 2 - 1) * var(--angle)); background: var(--emeraude); color: var(--papier); overflow: hidden; }
+.galette, .galette::before, .lu { position: absolute; border-radius: 50%; }
+.galette { top: 34svh; left: 50%; width: calc(2 * var(--rayon)); height: calc(2 * var(--rayon)); margin-left: calc(-1 * var(--rayon)); }
+.galette::before {
+  content: ""; inset: 0;
+  background: conic-gradient(from -40deg, #fff0 0 22deg, #ffffff1f 34deg, #fff0 47deg, #ffffff12 58deg, #fff0 70deg 360deg),
+    repeating-radial-gradient(circle, #04120d 0 4px, #12372b 5px 6px, #04120d 7px);
+}
+/* La moitié gauche du disque, allumée ; elle tourne autour du centre, qui est sous l'écran. */
+.lu {
+  inset: 0; clip-path: inset(0 50% 0 0); transform: rotate(var(--place)); transition: transform .7s cubic-bezier(.3, .6, .3, 1);
+  background: repeating-radial-gradient(circle, var(--acide) 0 4px, #0000 5px 6px, var(--acide) 7px);
+  -webkit-mask: radial-gradient(closest-side, #0000 85.9%, #000 86% 98.6%, #0000 98.7%); mask: radial-gradient(closest-side, #0000 85.9%, #000 86% 98.6%, #0000 98.7%);
+}
+.attente .tete { position: absolute; inset: 0; transform: rotate(var(--place)); transition: transform .7s cubic-bezier(.3, .6, .3, 1); }
+/* Le bras, puis la tête, posée au milieu de la bande allumée. */
+.attente .tete::before, .attente .tete::after { content: ""; position: absolute; left: 50%; transform-origin: 50% 100%; }
+.attente .tete::before { width: 14px; height: 120svh; bottom: 95.4%; margin-left: -7px; transform: rotate(16deg); background: linear-gradient(90deg, #8d948c, #f6f8f3 38%, #b9bfb7 70%, #7c837b); }
+.attente .tete::after { width: 46px; height: 104px; bottom: 95.4%; margin-left: -23px; transform: rotate(16deg); border-radius: 5px 5px 9px 9px; background: linear-gradient(var(--papier) 0 26%, var(--cobalt) 26%); box-shadow: 14px 18px 26px #0208; }
+.attente .compte { position: absolute; left: 0; right: 0; bottom: 9svh; text-align: center; font-size: min(34svh, 52vw); font-weight: 800; font-stretch: 75%; line-height: .8; letter-spacing: -.04em; }
+.attente .legende { position: absolute; left: 0; right: 0; bottom: 3.4svh; text-align: center; font-size: clamp(20px, 2vw, 30px); font-weight: 800; font-stretch: 75%; line-height: 1; }
+@media (max-aspect-ratio: 1) { .attente { --angle: 27deg; } }
+@media (max-aspect-ratio: 3/5) { .attente { --angle: 16deg; } .attente .compte { bottom: 14svh; } .attente .legende { bottom: 9svh; } .attente .tete::after { width: 38px; height: 86px; margin-left: -19px; } }
+/* À la fin, tout glisse d'un bloc, comme une pochette qu'on retire. */
+html.ouvre .attente { transform: translateX(-101%); transition: transform .95s cubic-bezier(.72, 0, .18, 1); }
+@media (prefers-reduced-motion: reduce) { html.ouvre .attente { transform: none; opacity: 0; transition: opacity .3s; } }

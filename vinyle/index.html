@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DEVV</title>
+    <meta name="description" content="DEVV, DJ. Clubs, artistes, dates et booking." />
+    <meta name="theme-color" content="#07392a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="image" href="/vinyle/portrait.webp" fetchpriority="high" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.js"></script>
+    <script>document.documentElement.classList.add("charge"); setTimeout(() => window.__attente || document.documentElement.classList.remove("charge"), 20000);</script>
+  </head>
+  <body>
+    <!-- La barre de chargement : la tête de lecture suit le sillon, qui s'allume derrière elle -->
+    <div class="attente" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Chargement">
+      <div class="galette"><i class="lu"></i><b class="tete"></b></div>
+      <p class="compte"></p><p class="legende" data-attente></p>
+    </div>
+    <a class="evitement" href="#annees" data-t="allerAuContenu"></a>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <svg id="courbe" aria-hidden="true"><defs><path id="bord" /></defs><text text-anchor="middle"><textPath href="#bord" startOffset="50%"></textPath></text></svg>
+    <svg id="noms" aria-hidden="true"></svg>
+
+    <header>
+      <a data-role="hub" href="/" hidden></a>
+      <button type="button" class="minilecteur" data-jouer="" hidden></button>
+      <div class="langues" role="group"></div>
+      <a class="versbooking" href="#booking"></a>
+      <button type="button" class="menu" aria-expanded="false" aria-controls="tranches"><i aria-hidden="true"></i></button>
+    </header>
+
+    <nav class="tranches" id="tranches"></nav>
+    <p class="annonce" role="status"></p>
+
+    <main></main>
+    <div class="rideau" aria-hidden="true" hidden></div>
+  </body>
+</html>

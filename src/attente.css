@@ -1,0 +1,14 @@
+/* L'attente, partie commune : cachée par défaut, elle couvre la page tant que <html> porte « charge ». */
+@property --pour-cent { syntax: "<integer>"; inherits: true; initial-value: 0; }
+.attente { display: none; }
+html.charge { overflow: hidden; scrollbar-gutter: stable; }
+html:is(.charge, .ouvre) .attente {
+  position: fixed; z-index: 100; inset: 0; height: 100lvh; touch-action: none; overscroll-behavior: none;
+  -webkit-user-select: none; user-select: none; cursor: progress;
+  transition: --pour-cent 0.5s linear;
+}
+html.charge .attente { display: block; }
+html.ouvre .attente { display: block; pointer-events: none; }
+/* La jauge : à mettre sur l'élément qui se remplit, de gauche à droite. */
+.attente .jauge { transform-origin: 0 50%; transform: scaleX(var(--part, 0)); transition: transform 0.7s cubic-bezier(0.3, 0.6, 0.3, 1); }
+.attente .compte::after { counter-reset: pc var(--pour-cent); content: counter(pc); font-variant-numeric: tabular-nums; }

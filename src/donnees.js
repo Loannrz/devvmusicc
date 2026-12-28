@@ -19,8 +19,11 @@ export const slug = (nom) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-// Accepte une ville écrite { fr, en } par erreur : le nom français sert de repère.
-const nomDeVille = (v) => String((v && typeof v === "object" ? v.fr ?? v.en : v) ?? "").trim();
+// Un nom simple ou écrit { fr, en } : le français sert de repère (tri, fichiers).
+export const nomFr = (v) => String((v && typeof v === "object" ? v.fr ?? v.en : v) ?? "").trim();
+
+// Relation écrite dans contenu.js, et le texte du site qui lui correspond.
+export const RELATIONS = { b2b: "relationB2b", affiche: "relationAffiche", ouverture: "relationOuverture" };
 
 // "2027-03-20" lu à l'heure du visiteur (new Date("2027-03-20") serait en UTC).
 export function lireJour(texte) {
@@ -46,7 +49,7 @@ export function trierDates(maintenant = new Date(), dates = contenu.dates) {
   const passees = [];
   for (const date of dates) {
     const quand = lireJour(date.jour);
-    const ville = nomDeVille(date.ville);
+    const ville = nomFr(date.ville);
     if (!quand || !slug(ville)) continue; // signalé par verifierContenu
     const jour = `${quand.getFullYear()}-${deuxChiffres(quand.getMonth() + 1)}-${deuxChiffres(quand.getDate())}`;
     (jour < limite ? passees : aVenir).push({ ...date, jour, ville, quand });
@@ -57,16 +60,31 @@ export function trierDates(maintenant = new Date(), dates = contenu.dates) {
 }
 
 // Fautes de saisie dans contenu.js, en phrases simples. Lu par vite.config.js.
-export function verifierContenu({ dates, talent, reseaux } = contenu) {
+export function verifierContenu({ annees = [], clubs = [], dates = [], talent = [], equipe = [], reseaux = [] } = contenu) {
   const fautes = [];
   const lien = (url, ou) => String(url ?? "").trim() && !lienWeb(url) && fautes.push(`${ou} : le lien « ${url} » n'est pas une adresse web.`);
+  const nommes = (liste, quoi) => liste.forEach((o, i) => nomFr(o.nom) || fautes.push(`${quoi} numéro ${i + 1} : il manque le nom.`));
+
+  annees.forEach((a, i) => {
+    if (!Number.isInteger(a.annee) || a.annee < 1000 || a.annee > 9999) fautes.push(`Année numéro ${i + 1} : écris l'année en quatre chiffres, sans guillemets, par exemple 2026.`);
+    else if (annees.findIndex((b) => b.annee === a.annee) < i) fautes.push(`Année ${a.annee} : elle est écrite deux fois.`);
+    if (!Array.isArray(a.moments) || !a.moments.length) fautes.push(`Année ${a.annee ?? `numéro ${i + 1}`} : il manque au moins un moment dans "moments".`);
+  });
+  nommes(clubs, "Club");
+  nommes(talent, "Artiste");
+  nommes(equipe, "Équipe, personne");
+  equipe.forEach((p, i) => nomFr(p.role) || fautes.push(`Équipe, personne numéro ${i + 1} : il manque le rôle.`));
   for (const d of dates) {
-    const ou = `Date « ${d.jour} », ${nomDeVille(d.ville) || "ville absente"}`;
+    const ou = `Date « ${d.jour} », ${nomFr(d.ville) || "ville absente"}`;
     if (!lireJour(d.jour)) fautes.push(`${ou} : écris le jour ainsi, "2027-03-20".`);
-    if (!slug(nomDeVille(d.ville))) fautes.push(`${ou} : il manque le nom de la ville, en lettres latines.`);
+    if (!slug(nomFr(d.ville))) fautes.push(`${ou} : il manque le nom de la ville, en lettres latines.`);
     lien(d.billetterie, ou);
   }
-  for (const a of talent) lien(a.lien, `Artiste « ${a.nom?.fr ?? a.nom} »`);
+  for (const a of talent) {
+    const ou = `Artiste « ${nomFr(a.nom)} »`;
+    if (a.relation && !RELATIONS[a.relation]) fautes.push(`${ou} : la relation s'écrit "b2b", "affiche" ou "ouverture".`);
+    lien(a.lien, ou);
+  }
   for (const r of reseaux) lien(r.lien, `Réseau ${r.nom}`);
   return fautes;
 }
