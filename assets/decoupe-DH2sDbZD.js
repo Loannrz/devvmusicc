@@ -1,0 +1,1 @@
+var e=(e,t,n)=>Math.min(n,Math.max(t,e)),t=.62,n=.95,r=(e,r)=>e*(r+t+n)-t,i=(e,t)=>{let n=r(e,t);return n<0?-1:n>t+.12?t:Math.min(t-1,Math.floor(n))},a=(t,n)=>e(Math.floor(e(t,0,1)*(n-.35)),0,n-1);export{i as n,r,a as t};

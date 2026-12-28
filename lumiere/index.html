@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DEVV, DJ</title>
+    <meta name="description" content="DEVV, DJ. Clubs, artistes, dates et booking." />
+    <meta name="theme-color" content="#120806" />
+    <link rel="icon" href="/devvmusicc/favicon.svg" type="image/svg+xml" />
+    <script>document.documentElement.classList.add("charge"); setTimeout(() => window.__attente || document.documentElement.classList.remove("charge"), 20000);</script>
+    <script type="module" crossorigin src="/devvmusicc/assets/lumiere-leygojLb.js"></script>
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/modulepreload-polyfill-BnyTyFZV.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/lenis-E_gFD8_G.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/commun-DMQgZZs3.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/attente-Ch10UVHc.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/decoupe-DH2sDbZD.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/preload-helper-ChiDKllC.js">
+    <link rel="stylesheet" crossorigin href="/devvmusicc/assets/lumiere-CANAGJq3.css">
+    <meta name="photos" content="clubs/casita clubs/club-03 clubs/club-04 clubs/club-05 clubs/dune clips/2019 clips/2021 clips/2026">
+    <meta name="robots" content="noindex, nofollow">
+  </head>
+  <body>
+    <!-- La barre de chargement : une lampe écrit DEVV dans le noir, lettre après lettre -->
+    <div class="attente" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Chargement">
+      <svg class="large" viewBox="0 0 1600 500" aria-hidden="true"><defs><g id="mot-large"><path pathLength="1" style="--a:0;--l:0.24" d="M196 402C204 300 196 200 202 104C340 92 446 166 440 256C434 352 330 410 170 401" /><path pathLength="1" style="--a:0.24;--l:0.18" d="M708 106C650 102 600 108 554 112C562 210 550 300 555 400C610 406 660 398 718 401" /><path pathLength="1" style="--a:0.42;--l:0.05" d="M558 254C606 248 650 254 690 250" /><path pathLength="1" style="--a:0.47;--l:0.18" d="M800 104C846 210 884 306 926 402C964 306 1002 208 1044 106" /><path pathLength="1" style="--a:0.65;--l:0.18" d="M1112 106C1158 210 1200 306 1242 402C1280 306 1326 190 1396 62" /><path pathLength="1" style="--a:0.83;--l:0.17" d="M1452 462C1100 440 600 484 150 456" /></g></defs>
+        <use href="#mot-large" class="halo" /><use href="#mot-large" class="lueur" /><use href="#mot-large" class="coeur" /></svg>
+      <svg class="haut" viewBox="0 0 390 630" aria-hidden="true"><defs><g id="mot-haut"><path pathLength="1" style="--a:0;--l:0.24" d="M50 272C56 200 50 130 53 72C130 62 172 110 170 170C168 236 120 276 36 271" /><path pathLength="1" style="--a:0.24;--l:0.18" d="M340 68C300 72 262 70 222 74C228 140 218 210 224 272C262 276 300 268 344 270" /><path pathLength="1" style="--a:0.42;--l:0.05" d="M224 170C256 166 286 170 318 167" /><path pathLength="1" style="--a:0.47;--l:0.18" d="M42 352C68 420 90 492 116 562C142 492 162 420 188 352" /><path pathLength="1" style="--a:0.65;--l:0.18" d="M216 352C242 420 264 492 290 562C316 492 336 410 372 318" /><path pathLength="1" style="--a:0.83;--l:0.17" d="M372 608C270 596 130 620 28 603" /></g></defs>
+        <use href="#mot-haut" class="halo" /><use href="#mot-haut" class="lueur" /><use href="#mot-haut" class="coeur" /></svg>
+      <p class="compte"></p><p class="legende" data-attente></p>
+    </div>
+    <a class="saut" href="#contenu" data-t="allerAuContenu">Aller au contenu</a>
+    <canvas id="pellicule" aria-hidden="true"></canvas>
+
+    <header class="tete">
+      <a class="marque" href="#haut" aria-label="DEVV"></a>
+      <a class="hub" data-role="hub" href="/devvmusicc/" data-t="tousLesSites" hidden>Tous les sites</a>
+      <div class="langues" role="group" data-aria="langue" aria-label="Langue">
+        <button type="button" data-langue="fr" lang="fr" aria-label="Français">FR</button>
+        <button type="button" data-langue="en" lang="en" aria-label="English">EN</button>
+      </div>
+      <a class="reserver" href="#booking" data-t="booking">Booking</a>
+    </header>
+
+    <nav class="pose" data-aria="menu" aria-label="Menu principal">
+      <button type="button" class="pose-ouvrir" data-aria="menuOuvrir" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="chapitres"><i></i><i></i><i></i></button>
+      <ol id="chapitres" class="chapitres"></ol>
+      <div class="temps" aria-hidden="true"><i></i></div>
+    </nav>
+
+    <main id="contenu" tabindex="-1">
+      <section id="haut" class="ouverture">
+        <h1 class="cache">DEVV</h1>
+        <ul class="styles" id="styles"></ul>
+        <div class="prochaine" id="prochaine"></div>
+      </section>
+      <section id="annees" class="annees"></section>
+      <section id="clubs" class="clubs"></section>
+      <section id="artistes" class="artistes"></section>
+      <section id="dates" class="dates"></section>
+      <section id="sons" class="sons"></section>
+      <section id="equipe" class="equipe"></section>
+      <div class="feu" aria-hidden="true"></div>
+      <section id="booking" class="booking"></section>
+    </main>
+    <p class="cache" role="status" id="annonce"></p>
+  </body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DEVV</title>
+    <meta name="description" content="DEVV, DJ. Clubs, artistes, dates et booking." />
+    <meta name="theme-color" content="#1b35ff" />
+    <link rel="preload" as="image" href="/devvmusicc/media/logo/devv-logo.webp" crossorigin fetchpriority="high" />
+    <link rel="icon" href="/devvmusicc/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="image" href="/devvmusicc/media/accueil/accueil-vertical.jpg" media="(max-aspect-ratio: 4/5)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/devvmusicc/media/accueil/accueil-horizontal.jpg" media="not all and (max-aspect-ratio: 4/5)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/devvmusicc/media/accueil/devv.webp" />
+    <script>
+      // Avant le premier affichage : écran d'entrée, une fois par visite, et animations si permises.
+      (function (h) {
+        var vu = false;
+        try { vu = sessionStorage.getItem("entre") === "1"; } catch (e) {}
+        if (!vu && !location.hash) h.classList.add("a-entrer");
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          h.classList.add("anime");
+          if (CSS.supports("(animation-timeline: view()) and (animation-range: entry)")) h.classList.add("defile");
+        }
+      })(document.documentElement);
+    </script>
+    <script>document.documentElement.classList.add("charge"); setTimeout(() => window.__attente || document.documentElement.classList.remove("charge"), 20000);</script>
+    <script type="module" crossorigin src="/devvmusicc/assets/actuel-DLeWps0t.js"></script>
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/modulepreload-polyfill-BnyTyFZV.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/lenis-E_gFD8_G.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/commun-DMQgZZs3.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/attente-Ch10UVHc.js">
+    <link rel="stylesheet" crossorigin href="/devvmusicc/assets/actuel-CM1mStOr.css">
+    <meta name="photos" content="clubs/casita clubs/club-03 clubs/club-04 clubs/club-05 clubs/dune clips/2019 clips/2021 clips/2026">
+    <meta name="robots" content="noindex, nofollow">
+  </head>
+  <body>
+    <!-- La barre de chargement : le logo se remplit de gauche à droite, le rond bleu compte -->
+    <div class="attente" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Chargement">
+      <p class="entree-nom"><span class="marque"></span></p>
+      <div class="entrer"><p class="compte"></p><p class="legende" data-attente></p></div>
+    </div>
+    <div class="entree" id="entree">
+      <p class="entree-nom" aria-hidden="true"><span class="marque"></span></p>
+      <button type="button" class="entrer" id="entrer" data-t="entrer">Entrer</button>
+    </div>
+
+    <div id="site">
+      <a class="saut" href="#page" data-t="allerAuContenu">Aller au contenu</a>
+      <header class="tete">
+        <a class="logo" id="logo" href="#haut"><span class="marque" aria-hidden="true"></span><span class="invisible">DEVV</span></a>
+        <button type="button" class="traits" id="bouton-menu" aria-expanded="false" aria-controls="panneau" data-t-label="menuOuvrir" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+        <!-- Une barre sur ordinateur, un panneau plein écran sur téléphone. -->
+        <div class="panneau" id="panneau" data-lenis-prevent>
+          <nav class="bulle menu" data-t-label="menu" aria-label="Menu principal">
+            <a href="#annees" data-t="menuAnnees">Années</a>
+            <a href="#clubs" data-t="menuClubs">Clubs</a>
+            <a href="#artistes" data-t="menuArtistes">Artistes</a>
+            <a href="#dates" data-t="menuDates">Dates</a>
+            <a href="#sons" data-t="menuSons">Sons</a>
+            <a href="#equipe" data-t="menuEquipe">Équipe</a>
+            <a href="#booking" data-t="booking">Booking</a>
+          </nav>
+          <a class="bulle sites" href="/devvmusicc/" data-role="hub">6 sites</a>
+          <div class="bulle langues" role="group" data-t-label="langue" aria-label="Langue">
+            <button type="button" data-langue="fr" aria-pressed="true" lang="fr" aria-label="Français">FR</button>
+            <button type="button" data-langue="en" aria-pressed="false" lang="en" aria-label="English">EN</button>
+          </div>
+        </div>
+      </header>
+      <main id="page" tabindex="-1"></main>
+    </div>
+
+    <p class="invisible" role="status" id="annonce"></p>
+    <noscript><p class="sans-js">DEVV. Active JavaScript pour voir le site. / Please enable JavaScript to view this site.</p></noscript>
+  </body>
+</html>

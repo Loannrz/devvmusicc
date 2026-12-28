@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DEVV</title>
+    <meta name="description" content="DEVV, DJ. Clubs, artistes, dates et booking." />
+    <meta name="theme-color" content="#dfe5ea" />
+    <link rel="icon" href="/devvmusicc/favicon.svg" type="image/svg+xml" />
+    <script>document.documentElement.classList.add("charge"); setTimeout(() => window.__attente || document.documentElement.classList.remove("charge"), 20000);</script>
+    <script type="module" crossorigin src="/devvmusicc/assets/verre-K9Bb-1dM.js"></script>
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/modulepreload-polyfill-BnyTyFZV.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/lenis-E_gFD8_G.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/commun-DMQgZZs3.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/attente-Ch10UVHc.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/sections--bTZgKmu.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/preload-helper-ChiDKllC.js">
+    <link rel="stylesheet" crossorigin href="/devvmusicc/assets/verre-Dhfv1j8j.css">
+    <meta name="photos" content="clubs/casita clubs/club-03 clubs/club-04 clubs/club-05 clubs/dune clips/2019 clips/2021 clips/2026">
+    <meta name="robots" content="noindex, nofollow">
+  </head>
+  <body>
+    <!-- La barre de chargement : un lingot de verre qui se remplit -->
+    <div class="attente" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Chargement">
+      <div class="lingot"><i class="jauge"></i><b></b></div>
+      <p class="compte"></p><p class="legende" data-attente></p>
+    </div>
+    <a class="saut" href="#page" data-t="allerAuContenu">Aller au contenu</a>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <header class="tete">
+      <div class="marque">
+        <h1><a class="nom" href="#haut">DEVV<span> DJ</span></a></h1>
+        <a class="hub" data-role="hub" href="/devvmusicc/" data-t="tousLesSites" hidden>Tous les sites</a>
+      </div>
+      <button type="button" class="ouvrir" aria-expanded="false" aria-controls="chapitres" aria-label="Menu"><i aria-hidden="true"></i></button>
+      <nav id="chapitres" data-t-label="menu" aria-label="Menu principal"></nav>
+      <div class="outils">
+        <div class="langues" role="group" data-t-label="langue" aria-label="Langue">
+          <button type="button" data-langue="fr" aria-pressed="true" lang="fr" aria-label="Français">FR</button>
+          <button type="button" data-langue="en" aria-pressed="false" lang="en" aria-label="English">EN</button>
+        </div>
+        <button type="button" class="reserver" aria-haspopup="dialog" data-t="booking">Booking</button>
+      </div>
+    </header>
+
+    <main id="page" tabindex="-1">
+      <section class="ouverture" id="haut">
+        <div class="vue">
+          <div class="date" id="prochaine"></div>
+          <p class="geste" data-p="tourner">Faire tourner le verre</p>
+        </div>
+        <div class="vue nuit">
+          <ul class="styles" id="styles" data-p-label="styles" aria-label="Styles"></ul>
+        </div>
+      </section>
+      <section class="passage" id="annees"><div class="vue"></div></section>
+      <section class="passage" id="clubs"><div class="vue"></div></section>
+      <section class="passage" id="artistes"><div class="vue"></div></section>
+      <section id="dates"><div class="vue"></div></section>
+      <section class="passage" id="sons"><div class="vue"></div></section>
+      <section class="passage" id="equipe"><div class="vue"></div></section>
+      <section class="passage" id="booking"><div class="vue"></div></section>
+    </main>
+
+    <dialog id="fiche" aria-labelledby="fiche-titre" data-lenis-prevent></dialog>
+    <p class="annonce" role="status" aria-live="polite"></p>
+  </body>
+</html>

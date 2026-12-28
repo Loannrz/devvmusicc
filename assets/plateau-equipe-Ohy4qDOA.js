@@ -1,0 +1,36 @@
+import{Gt as e,Hn as t,L as n,ar as r,ea as i,io as a,jr as o,no as s,ta as c}from"./three.core-BkSFlTer.js";import{i as u,l,m,r as f,t as p,x}from"./outils-DG-vYvuc.js";var h=512,g=`
+precision highp float;
+uniform sampler2D uOmbres, uNuage;
+uniform vec4 uPlaces[4];     // milieu, pieds, hauteur, éloignement de la toile
+uniform vec2 uLampe;
+uniform float uPan, uHautToile, uRatio, uTemps, uForce, uNombre;
+in vec2 vUv;
+out vec4 sortie;
+void main() {
+  vec2 p = (vUv - .5) * vec2(uRatio, 1.) + vec2(uPan, 0.);
+  // Les plis de la toile : ils retiennent un peu la lumière et décalent les ombres.
+  float pli = texture(uNuage, vec2(p.x * .55 + .1, p.y * .035)).b - .5, pli2 = texture(uNuage, vec2(p.x * 1.7 + p.y * .05, p.y * .05 + .4)).b - .5;
+  float souffle = sin(p.x * 3. + uTemps * .5) * .004;
+  vec2 l = uLampe, q = p + vec2(pli * .018 + souffle, 0.);
+  float d = length(p - l), lum = 1.7 * exp(-d * d * 9.) + .62 / (1. + d * d * 9.) + 7. * exp(-d * d * 190.);
+  float ombre = 1.;
+  for (int i = 0; i < 4; i++) {
+    if (float(i) >= uNombre) break;
+    vec4 s = uPlaces[i];
+    // L'ombre grandit et s'éloigne de la lampe, comme sur une vraie toile.
+    vec2 m = l + (q - l) / (1. + s.w);
+    vec2 u = vec2((m.x - s.x) / s.z, (m.y - s.y) / s.z);
+    if (u.x < -.5 || u.x > .5 || u.y < 0. || u.y > 1.) continue;
+    float flou = 1.2 + s.w * 6. + 2.6 * smoothstep(.1, .9, d);
+    float a = textureLod(uOmbres, vec2((u.x + .5 + float(i)) * .25, u.y), log2(flou * 2.2)).r * .6 + textureLod(uOmbres, vec2((u.x + .5 + float(i)) * .25, u.y), log2(flou * 5.)).r * .4;
+    a *= smoothstep(.5, .46, abs(u.x)) * smoothstep(0., .1, u.y);
+    ombre *= 1. - a * .955;
+  }
+  // La trame du tissu.
+  float trame = texture(uNuage, p * 3.1).a - .5;
+  // Le haut de la toile reste dans l'ombre, derrière le titre.
+  lum *= mix(1., .1, smoothstep(uHautToile - .13, uHautToile + .03, p.y));
+  lum *= ombre * (1. + pli * 1.1 + pli2 * .6 + trame * .22);
+  vec3 c = mix(vec3(1., .2, .045), vec3(1., .5, .2), clamp(lum * .8, 0., 1.)) * lum;
+  sortie = vec4(c * uForce, 1.);
+}`;async function _({communs:_,etat:v,options:y,souris:b,vapeur:d}){let S=new i,C=u(),w=m(),T=Math.min(y.n,4),E=new n(function(){let e=document.createElement(`canvas`);e.width=h*4,e.height=h;let t=e.getContext(`2d`);t.fillStyle=`#000`,t.fillRect(0,0,e.width,h),t.fillStyle=`#fff`,t.strokeStyle=`#fff`,t.lineJoin=t.lineCap=`round`;let n=e=>{for(let n=0;n<e.length-1;n++){let[r,i,a]=e[n],[o,s,c]=e[n+1],u=Math.atan2(s-i,o-r)+Math.PI/2,l=Math.cos(u),m=Math.sin(u);t.beginPath(),t.moveTo(r+l*a,i+m*a),t.lineTo(o+l*c,s+m*c),t.lineTo(o-l*c,s-m*c),t.lineTo(r-l*a,i-m*a),t.fill();for(let[e,n,u]of[[r,i,a],[o,s,c]])t.beginPath(),t.arc(e,n,u,0,7),t.fill()}},r=e=>{t.beginPath();let n=e.length,r=(e,t)=>[(e[0]+t[0])/2,(e[1]+t[1])/2];t.moveTo(...r(e[n-1],e[0])),e.forEach((i,a)=>t.quadraticCurveTo(...i,...r(i,e[(a+1)%n]))),t.fill()},i=e=>{t.save(),t.globalCompositeOperation=`destination-out`,e(),t.restore()},a=(e,n)=>{t.save(),t.beginPath(),t.rect(e*h,0,h,h),t.clip(),t.translate(e*h,0),n(),t.restore()},o=(e,t,n,i=1)=>r([[-4,-62],[34,-58],[50,-34],[50,-12],[62,8],[52,16],[54,28],[48,36],[44,54],[16,60],[-12,46],[-40,26],[-52,-8],[-42,-46]].map(([r,a])=>[e+r*n*i,t+a*i]));return a(0,()=>{o(266,108,1,.98),r([[214,60],[262,34],[304,48],[300,74],[250,84],[222,116],[206,104]]),n([[252,160,27],[250,200,34]]),r([[246,184],[312,204],[338,250],[334,350],[340,540],[150,540],[160,360],[156,256],[186,206]]),n([[186,244,36],[142,330,31],[196,262,25],[236,166,18]]),n([[236,164,17],[246,138,14]]),t.save(),t.translate(248,126),t.rotate(.16),t.fillRect(-9,-42,17,88),t.restore(),n([[318,262,30],[350,356,26],[330,452,21]])}),a(1,()=>{o(296,150,1,.94),t.beginPath(),t.ellipse(286,104,52,26,-.08,Math.PI,0),t.fill(),n([[250,108,7],[360,110,6]]),n([[272,196,26],[254,234,34]]),r([[258,210],[306,246],[318,310],[300,420],[306,540],[116,540],[124,380],[146,278],[194,224]]),n([[284,278,31],[296,372,26],[384,398,17],[412,402,12]]),t.beginPath(),t.moveTo(340,414),t.lineTo(464,414),t.lineTo(464,424),t.lineTo(336,424),t.fill(),t.beginPath(),t.moveTo(456,418),t.lineTo(500,322),t.lineTo(507,325),t.lineTo(466,424),t.fill()}),a(2,()=>{o(224,124,1,.98),r([[176,82],[206,50],[258,54],[276,78],[226,92],[196,122],[190,190],[160,198],[164,130]]),n([[212,176,24],[208,214,32]]),r([[206,202],[270,224],[292,268],[286,370],[298,540],[116,540],[124,370],[122,270],[150,222]]),t.fillRect(270,92,66,56),t.fillRect(288,80,28,16),t.fillRect(332,98,56,42),t.fillRect(384,92,14,54),n([[262,264,30],[338,300,25],[356,150,17]]),n([[268,280,28],[318,296,23],[304,152,16]])}),a(3,()=>{o(248,116,-1,.98),r([[300,74],[272,38],[220,38],[196,62],[222,78],[262,74],[290,96],[302,128],[312,100]]),n([[262,170,26],[264,208,34]]),r([[262,194],[330,216],[356,262],[350,370],[356,540],[168,540],[172,370],[170,264],[200,218]]),n([[186,262,31],[160,352,27],[286,360,24],[330,348,20]]),n([[338,268,31],[330,356,27],[246,318,22],[212,196,14],[208,182,15]]),i(()=>{t.lineWidth=3,t.strokeStyle=`rgba(0,0,0,.55)`,t.beginPath(),t.moveTo(190,384),t.lineTo(300,384),t.stroke()})}),t.globalCompositeOperation=`destination-over`,t.fillStyle=`#000`,t.fillRect(0,0,e.width,h),e}());E.generateMipmaps=!0,E.minFilter=t,E.colorSpace=``;let D={uOmbres:{value:E},uNuage:{value:d},uPlaces:{value:Array.from({length:4},()=>new a)},uLampe:{value:new s},uRatio:{value:1},uHautToile:{value:.3},uPan:{value:0},uTemps:_.uTemps,uForce:{value:1},uNombre:{value:T}},O=new r(new o(1,1),new c({glslVersion:e,vertexShader:x,fragmentShader:g,uniforms:D,depthTest:!1,depthWrite:!1}));S.add(O);let k=!1,A=1,j=[],M=new s(0,.1),N=new s(0,.1),P=0,F=-9,I=null,L=0;function R({x:e,delta:t,fixe:n}){let r=v.t,i=v.lampe;i&&i!==I&&(I=i,F=-9,P=e);let a=!i||Math.abs(e-P)>.06;if(k){let r=(a?f((e-.06)/.86)*(T-1):Math.min(i.i,T-1))*.52;L+=(r-L)*(n?1:1-Math.exp(-t*5))}else L=0;if(D.uPan.value=L,!n&&b.actif>.2&&Math.abs(b.x-(R.x??0))+Math.abs(b.y-(R.y??0))>.004&&(F=r,R.x=b.x,R.y=b.y),r-F<5)N.set(L+b.x*.5*A,f(b.y*.5,-.3,.3));else if(k)N.set(L+(n?.1:Math.sin(r*.55)*.17),.1+(n?0:Math.sin(r*.83)*.07));else if(i){let e=j[Math.min(i.i,T-1)];N.set(e.x+.05,e.y+e.h*.66)}else{let e=n?.9:r*.21,t=j[0],i=j[T-1],a=.5-.5*Math.cos(e);N.set(t.x+(i.x-t.x)*a,t.y+t.h*.62+Math.sin(e*2.3)*.04)}return M.lerp(N,n?1:1-Math.exp(-t*4.2)),D.uLampe.value.set(M.x+(n?0:Math.sin(r*1.7)*.004),M.y+(n?0:Math.sin(r*2.1)*.004)),v.eclaire=j.reduce((e,t,n)=>Math.abs(t.x-M.x)<Math.abs(j[e].x-M.x)?n:e,0),D.uForce.value=.95*(.97+.03*Math.sin(r*9.1)),C.position.set(0,0,10),C.lookAt(0,0,0),C.updateMatrixWorld(),_.uFoyer.value=10,_.uOuverture.value=0,w.fumee=[.5,.18,.06],w.halo=[.7,.34,.15],w.fuite=0,w.lisible=.95,w.bas=k?[.42,.4]:[.3,.24],w}return{scene:S,camera:C,placer:function(e){k=e<.8,A=e,C.aspect=e,C.updateProjectionMatrix(),O.scale.set(20*p*e*1.08,20*p*1.08,1),D.uRatio.value=e,D.uHautToile.value=k?e>.48?.27:.295:.275,j=Array.from({length:T},(t,n)=>k?{x:n*.52,y:-.3,h:.6}:{x:((n+.5)/T-.5)*e*.84,y:-.38,h:.68}),j.forEach((e,t)=>D.uPlaces.value[t].set(e.x,e.y,e.h,.1+t%3*.04))},dessiner:R,poids:e=>l(-.75,-.05,e)*(1-l(1.1,1.7,e)),fixes:()=>.4,main:()=>9.6}}export{_ as creer};

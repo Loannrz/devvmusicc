@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DEVV, la maison</title>
+    <meta name="description" content="DEVV, DJ. Clubs, artistes, dates et booking." />
+    <meta name="theme-color" content="#d3c1b6" />
+    <link rel="icon" href="/devvmusicc/favicon.svg" type="image/svg+xml" />
+    <script>document.documentElement.classList.add("charge"); setTimeout(() => window.__attente || document.documentElement.classList.remove("charge"), 20000);</script>
+    <script type="module" crossorigin src="/devvmusicc/assets/immeuble-PAgB00oh.js"></script>
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/modulepreload-polyfill-BnyTyFZV.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/commun-DMQgZZs3.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/attente-Ch10UVHc.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/plans-BiBwvpyO.js">
+    <link rel="modulepreload" crossorigin href="/devvmusicc/assets/preload-helper-ChiDKllC.js">
+    <link rel="stylesheet" crossorigin href="/devvmusicc/assets/immeuble-jERybxxj.css">
+    <meta name="photos" content="clubs/casita clubs/club-03 clubs/club-04 clubs/club-05 clubs/dune clips/2019 clips/2021 clips/2026">
+    <meta name="robots" content="noindex, nofollow">
+  </head>
+  <body class="a-l-accueil">
+    <!-- La barre de chargement : le cadran de l'ascenseur. L'aiguille monte les étages, puis les portes s'ouvrent -->
+    <div class="attente" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Chargement">
+      <div class="palier">
+        <svg class="cadran" viewBox="0 0 1000 560" aria-hidden="true">
+          <defs><linearGradient id="or" x2=".35" y2="1"><stop stop-color="#f3deb0" /><stop offset=".46" stop-color="#c99f52" /><stop offset=".58" stop-color="#e6ca8e" /><stop offset="1" stop-color="#b98c41" /></linearGradient></defs>
+          <path class="cadre" fill="url(#or)" d="M4 560V500A496 496 0 0 1 996 500V560Z" /><path class="papier" d="M34 540V500A466 466 0 0 1 966 500V540Z" />
+          <path class="rail" d="M52.4 437.1A452 452 0 0 1 947.6 437.1" /><path class="monte" pathLength="1" d="M52.4 437.1A452 452 0 0 1 947.6 437.1" />
+          <path class="crans" d="M76.2 440.4L119.7 446.6M84.5 397.5L103.9 402.3M97.1 355.6L115.9 362.4M113.9 315.3L132.0 323.9M134.8 276.8L172.3 299.8M159.5 240.7L175.4 252.8M187.7 207.3L202.3 221.0M219.2 177.0L232.3 192.1M253.6 150.0L279.0 186.0M290.6 126.7L300.4 144.1M329.8 107.3L337.8 125.6M370.8 92.0L376.8 111.0M413.1 80.9L422.0 124.0M456.3 74.2L458.4 94.1M500.0 72.0L500.0 92.0M543.7 74.2L541.6 94.1M586.9 80.9L578.0 124.0M629.2 92.0L623.2 111.0M670.2 107.3L662.2 125.6M709.4 126.7L699.6 144.1M746.4 150.0L721.0 186.0M780.8 177.0L767.7 192.1M812.3 207.3L797.7 221.0M840.5 240.7L824.6 252.8M865.2 276.8L827.7 299.8M886.1 315.3L868.0 323.9M902.9 355.6L884.1 362.4M915.5 397.5L896.1 402.3M923.8 440.4L880.3 446.6" /><g class="etages"><text x="163.3" y="469.7" style="--k:0.000">0</text><text x="209.9" y="339.7" style="--k:0.143">1</text><text x="304.3" y="239.0" style="--k:0.286">2</text><text x="431.0" y="184.1" style="--k:0.429">3</text><text x="569.0" y="184.1" style="--k:0.571">4</text><text x="695.7" y="239.0" style="--k:0.714">5</text><text x="790.1" y="339.7" style="--k:0.857">6</text><text x="836.7" y="469.7" style="--k:1.000">7</text></g>
+          <g class="aiguille"><path d="M490 540L496 120L500 92L504 120L510 540Z" /></g><circle fill="url(#or)" cx="500" cy="500" r="30" />
+        </svg>
+      </div>
+      <div class="cage">
+        <div class="portes"><i></i><i></i></div>
+        <div class="plaquette"><p class="compte"></p><p class="legende" data-attente></p></div>
+      </div>
+    </div>
+    <a class="passer" href="#styles" data-vers="styles" data-t="allerAuContenu"></a>
+    <canvas id="toile" aria-hidden="true"></canvas>
+    <svg id="traits" aria-hidden="true"></svg>
+    <div id="sonde" aria-hidden="true"></div>
+    <div id="dalle" aria-hidden="true"></div>
+
+    <header class="tete">
+      <button class="ouvre-plan" type="button" aria-haspopup="dialog"><i></i></button>
+      <a class="hub" data-role="hub" href="/devvmusicc/" data-t="tousLesSites"></a>
+      <nav class="ascenseur" data-aria="plan"><span class="etage" aria-hidden="true"></span><ul class="boutons"></ul></nav>
+      <div class="tete-droite">
+        <div class="langues" role="group" data-aria="langue">
+          <button type="button" data-langue="fr" lang="fr" aria-label="Français">FR</button>
+          <button type="button" data-langue="en" lang="en" aria-label="English">EN</button>
+        </div>
+        <a class="reserver" href="#booking" data-vers="booking" data-t="booking"></a>
+      </div>
+    </header>
+    <dialog class="feuille" data-aria="plan">
+      <button class="fermer" type="button"></button>
+      <ul class="plan-grand"></ul>
+      <div class="bas-plan">
+        <a class="hub" data-role="hub" href="/devvmusicc/" data-t="tousLesSites"></a>
+        <div class="langues" role="group" data-aria="langue">
+          <button type="button" data-langue="fr" lang="fr" aria-label="Français">FR</button>
+          <button type="button" data-langue="en" lang="en" aria-label="English">EN</button>
+        </div>
+      </div>
+    </dialog>
+
+    <main>
+      <section id="accueil" data-plan="accueil" class="arret" tabindex="-1">
+        <div class="mot">
+          <div class="accroche">
+            <h1></h1>
+            <p class="intro"></p>
+            <a class="descendre" href="#styles" data-vers="styles"></a>
+          </div>
+          <div id="etiquettes"></div>
+        </div>
+      </section>
+      <section id="styles" tabindex="-1"></section>
+      <section id="artistes" tabindex="-1"></section>
+      <section id="dates" tabindex="-1"></section>
+      <section id="annees" tabindex="-1"></section>
+      <section id="clubs" tabindex="-1"></section>
+      <section id="equipe" tabindex="-1"></section>
+      <section id="sons" tabindex="-1"></section>
+      <section id="booking" tabindex="-1"></section>
+    </main>
+  </body>
+</html>
