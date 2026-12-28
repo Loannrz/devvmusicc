@@ -22,7 +22,8 @@
         <div>
           <p>Tu as choisi Lumière. Dis-nous maintenant ce que tu veux dedans, et on s’occupe du reste.</p>
           <p class="douce ecran">Rien ne part sans toi : tes réponses restent sur ton téléphone jusqu’à ce que tu les envoies.</p>
-          <p class="douce papier">Dis-nous les parties que tu veux, puis réponds par message ou en vocal avec le numéro des questions.</p>
+          <p class="douce papier">Choisis tes parties, puis réponds par message ou en vocal avec le numéro des questions. Saute celles des parties que tu ne veux pas.</p>
+          <p class="douce papier">« Ton avis », « Toi », « Photos et vidéos » et « Mise en ligne » sont à remplir dans tous les cas.</p>
         </div>
       </div>
     </header>
@@ -36,8 +37,8 @@
 
       <section class="reponses" aria-labelledby="t-reponses">
         <div class="titre"><h2 id="t-reponses">Les questions</h2>
-          <p>Celles marquées <b class="urgent">Pour demain</b> suffisent pour mettre le site en ligne. Le reste peut arriver après.</p>
-          <label class="filtre ecran"><input type="checkbox" id="urgent" /><span>Voir seulement celles pour demain</span></label></div>
+          <p>Commence par celles marquées <b class="urgent">Pour le lancement</b> : elles suffisent pour ouvrir le site. Une partie sans réponse reste cachée en attendant.</p>
+          <label class="filtre ecran"><input type="checkbox" id="urgent" /><span>Voir seulement celles du lancement</span></label></div>
         <div id="questions"></div>
         <noscript>Cette page a besoin de JavaScript. Demande-nous la version PDF.</noscript>
       </section>
@@ -49,11 +50,11 @@
         <div class="ecran actions"><button type="button" id="envoyer">Envoyer mes réponses</button><button type="button" id="copier">Copier le texte</button></div>
         <p class="ecran" id="retour" role="status"></p>
         <textarea class="ecran" id="secours" readonly hidden aria-label="Tes réponses, à copier"></textarea>
-        <p class="douce">Pour les photos et les vidéos, fais un dossier Google Drive, ouvre-le à « toute personne qui a le lien » et envoie-nous ce lien. Par WhatsApp, choisis « Document » : la qualité reste intacte.</p>
+        <p class="douce">Pour les photos et les vidéos, fais un dossier Google Drive, mets le partage sur « Tous les utilisateurs disposant du lien » et envoie-nous ce lien. Ou passe par WhatsApp, en « Document » : la qualité reste intacte.</p>
       </section>
     </main>
 
-    <div class="barre ecran"><p><b id="compte"></b> <span>pour la mise en ligne</span></p><i aria-hidden="true"></i><a href="#envoi">Envoyer</a></div>
+    <div class="barre ecran"><p><b id="compte"></b> <span>pour le lancement</span></p><i aria-hidden="true"></i><a href="#envoi">Envoyer</a></div>
     <script type="module" src="/questions/questions.js"></script>
   </body>
 </html>

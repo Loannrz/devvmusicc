@@ -9,8 +9,8 @@
      q       : les questions. Texte, puis au choix :
                  choix  : des réponses à cliquer
                  aide   : une précision ou un exemple
-                 demain : true si on en a besoin pour mettre le site en ligne
-     envoyer : les fichiers à nous envoyer (envoyerDemain : true s'ils sont urgents)
+                 demain : true s'il nous la faut pour ouvrir le site
+     envoyer : les fichiers à nous envoyer (envoyerDemain : true s'il les faut pour ouvrir)
    ========================================================================== */
 
 const ouiNon = ["Oui", "Non", "On en parle"];
@@ -35,8 +35,7 @@ export const bases = [
   ], envoyer: [
     "10 à 20 nouvelles photos : toi de près, toi aux platines, la foule",
     "3 à 5 vidéos de 10 à 20 secondes, en soirée",
-    "Les fichiers d’origine, pas des captures d’écran",
-  ], envoyerDemain: true },
+  ], envoyerAide: "Les fichiers d’origine, pas des captures d’écran.", envoyerDemain: true },
 ];
 
 export const categories = [
@@ -160,6 +159,7 @@ export const categories = [
 
 export const fin = [
   { id: "ligne", nom: "Mise en ligne", q: [
+    { t: "Tu veux que ton site ouvre quand ?", aide: "Une date précise, ou « dès que c’est prêt ».", demain: true },
     { t: "Quel nom pour l’adresse de ton site ?", aide: "Du genre tonnom.com. Donne un premier et un deuxième choix, au cas où.", demain: true },
     { t: "Tu as déjà acheté une adresse de site ?", choix: ["Oui", "Non"], aide: "Si oui, précise laquelle et chez qui. Sinon on t’explique comment faire. Elle doit être à ton nom, pas au nôtre.", demain: true },
     { t: "Le site est publié au nom de qui ?", aide: "Ton nom ou ta société, une adresse, et ton numéro de société si tu en as un. C’est pour la page des mentions légales, que tout le monde peut lire.", demain: true },

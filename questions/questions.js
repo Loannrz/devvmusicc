@@ -38,7 +38,7 @@ for (const c of categories) {
   const niveau = el("em", { className: c.niveau === "En plus" ? "" : "fort", textContent: c.niveau });
   $(c.deja ? "#deja" : "#ajouts").append(el("li", {}, el("label", {}, case_,
     el("strong", {}, c.nom, trait()),
-    el("span", { textContent: c.voit + (c.long ? " Demande plus de temps : pas pour demain." : "") }), niveau)));
+    el("span", { textContent: c.voit + (c.long ? " C’est plus long\u00a0: on l’ajoutera après le lancement." : "") }), niveau)));
 }
 
 /* ---------- Les questions ---------- */
@@ -51,7 +51,7 @@ const blocs = toutes.map((c) => {
   c.q.forEach((q, i) => {
     const id = `q-${cle(c, i)}`;
     const ecrire = (v) => { garde.rep[cle(c, i)] = v; garder(); compter(); };
-    const titre = [papier && el("i", { textContent: ++numero }), q.t, q.demain && " ", q.demain && el("b", { className: "urgent", textContent: "Pour demain" })];
+    const titre = [papier && el("i", { textContent: ++numero }), q.t, q.demain && " ", q.demain && el("b", { className: "urgent", textContent: "Pour le lancement" })];
     let champ;
     if (q.choix) {
       champ = el("fieldset", {}, el("legend", {}, ...titre), q.aide && el("p", { className: "aide", textContent: q.aide }));
@@ -83,10 +83,10 @@ const blocs = toutes.map((c) => {
     const liste = el("ul");
     c.envoyer.forEach((t, i) => {
       const k = el("input", { type: "checkbox", checked: !!garde.pret[cle(c, i)] });
-      k.addEventListener("change", () => { garde.pret[cle(c, i)] = k.checked; garder(); });
+      k.addEventListener("change", () => { garde.pret[cle(c, i)] = k.checked; garder(); compter(); });
       liste.append(el("li", {}, el("label", {}, k, el("span", { textContent: t }))));
     });
-    corps.append(el("div", { className: `fichiers ${c.envoyerDemain ? "" : "tard"}` }, el("h4", {}, "À nous envoyer ", c.envoyerDemain && el("b", { className: "urgent", textContent: "Pour demain" })), el("p", { className: "aide ecran", textContent: "Coche quand c’est prêt." }), liste));
+    corps.append(el("div", { className: `fichiers ${c.envoyerDemain ? "" : "tard"}` }, el("h4", {}, "À nous envoyer ", c.envoyerDemain && el("b", { className: "urgent", textContent: "Pour le lancement" })), c.envoyerAide && el("p", { className: "aide", textContent: c.envoyerAide }), el("p", { className: "aide ecran", textContent: "Coche quand c’est prêt." }), liste));
   }
   const bloc = el("details", { open: papier || c === bases[0], id: `b-${c.id}` },
     el("summary", {}, el("h3", { textContent: c.nom }), compte),
@@ -103,20 +103,22 @@ function accorder() {
   compter();
 }
 function compter() {
-  let urgentes = 0, dites = 0, total = 0;
+  let urgentes = 0, dites = 0, fichiers = 0, prets = 0;
   for (const { c, compte } of blocs) {
     if (!voulue(c)) continue;
     const n = c.q.filter((_, i) => reponse(c, i)).length;
-    total += n;
     c.q.forEach((q, i) => { if (q.demain) { urgentes++; if (reponse(c, i)) dites++; } });
+    if (c.envoyerDemain) c.envoyer.forEach((_, i) => { fichiers++; if (garde.pret[cle(c, i)]) prets++; });
     compte.textContent = papier ? "" : n === c.q.length ? "Complet" : n ? `${n} sur ${c.q.length}` : c.q.length > 1 ? `${c.q.length} questions` : "1 question";
     compte.classList.toggle("complet", n === c.q.length);
   }
-  $("#compte").textContent = `${dites} sur ${urgentes}`;
-  $(".barre").style.setProperty("--part", dites / urgentes);
-  $("#bilan").textContent = dites === urgentes
-    ? "On a tout pour mettre ton site en ligne. Envoie !"
-    : `${total ? `${total} ${total > 1 ? "réponses" : "réponse"} pour l’instant. ` : ""}Il manque ${urgentes - dites} ${urgentes - dites > 1 ? "réponses" : "réponse"} pour la mise en ligne. Tu peux envoyer maintenant et compléter plus tard.`;
+  $("#compte").textContent = `${dites + prets} sur ${urgentes + fichiers}`;
+  $(".barre").style.setProperty("--part", (dites + prets) / (urgentes + fichiers));
+  const manque = urgentes - dites;
+  const reste = [manque && `${manque} ${manque > 1 ? "réponses" : "réponse"}`, prets < fichiers && "tes photos et tes vidéos"].filter(Boolean).join(", ");
+  $("#bilan").textContent = reste
+    ? `Pour le lancement, il manque ${reste}. Tu peux envoyer maintenant et compléter plus tard.`
+    : "Tout y est pour le lancement. Envoie !";
 }
 $("#urgent").addEventListener("change", (e) => {
   document.body.classList.toggle("urgence", e.target.checked);
@@ -137,8 +139,9 @@ function message() {
     const pret = (c.envoyer ?? []).filter((_, i) => garde.pret[cle(c, i)]).map((t) => `- Prêt à envoyer : ${t}`);
     if (dit.length || pret.length) lignes.push("", c.nom.toUpperCase(), ...dit, ...pret);
     c.q.forEach((q, i) => q.demain && !reponse(c, i) && manque.push(`- ${q.t}`));
+    if (c.envoyerDemain) c.envoyer.forEach((t, i) => garde.pret[cle(c, i)] || manque.push(`- À envoyer : ${t}`));
   }
-  if (manque.length) lignes.push("", "IL ME RESTE À RÉPONDRE", ...manque);
+  if (manque.length) lignes.push("", "IL MANQUE ENCORE POUR LE LANCEMENT", ...manque);
   return lignes.join("\n");
 }
 async function copier() {
